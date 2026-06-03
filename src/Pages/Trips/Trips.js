@@ -30,7 +30,7 @@ import { getAllDrivers } from "../../Helpers/apiCalls/Manage/driverApi";
 import { getAllHelpers } from "../../Helpers/apiCalls/Manage/helperApi";
 import { getAllCustomers } from "../../Helpers/apiCalls/Manage/customerApi";
 import { validateTrip } from "../../Helpers/Validation/Trips/tripValidation";
-import { toastStyle, dateFormat } from "../../Helpers/Utils/Common";
+import { toastStyle, dateFormat, getType, getDriverId  } from "../../Helpers/Utils/Common";
 import { Select as AntSelect, DatePicker as AntDatePicker } from "antd";
 import moment from "moment";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -58,7 +58,21 @@ import "../Dashboard/Dashboard.css";
 
 const { RangePicker } = AntDatePicker;
 
+
 export default function Trips() {
+  const user_role = getType();
+  const user_driver_id = getDriverId();
+
+  const is_admin      = user_role === "admin";
+  const is_dispatcher = user_role === "dispatcher";
+  const is_driver     = user_role === "driver";
+
+  const can_create_trip   = is_admin || is_dispatcher;
+  const can_start_trip    = is_admin || is_driver;
+  const can_complete_trip = is_admin || is_driver;
+  const can_log_fuel      = is_admin || is_driver;
+  const can_edit_trip     = is_admin || is_dispatcher || is_driver;
+
   const [inactive, set_inactive] = useState(false);
   const [show_loader, set_show_loader] = useState(false);
   const [is_clicked, set_is_clicked] = useState(false);
@@ -385,11 +399,14 @@ export default function Trips() {
 
   async function fetch_trips(filters = {}) {
     set_show_loader(true);
-    const has_filter = Object.values(filters).some(
-      (v) => v !== "" && v !== null,
-    );
+
+    const effective_filters = is_driver && user_driver_id
+      ? { ...filters, driver_id: user_driver_id }
+      : filters;
+
+    const has_filter = Object.values(effective_filters).some(v => v !== "" && v !== null);
     const response = has_filter
-      ? await searchTrips(filters)
+      ? await searchTrips(effective_filters)
       : await getAllTrips();
 
     if (response.data?.data) {
@@ -437,7 +454,7 @@ export default function Trips() {
             <div style={{ textAlign: "right", width: "100%", paddingRight: "10px" }}>
               <strong>{currencyFormatter.format(parseFloat(a.fuel_additional_charge ?? 0))}</strong>
             </div>
-          ) : (
+          ) : can_log_fuel ? (
             <div style={{ textAlign: "right", width: "100%", paddingRight: "10px" }}>
               <button 
                 className="add-fuel-badge"
@@ -498,6 +515,10 @@ export default function Trips() {
               >
                 + Add Fuel Price
               </button>
+            </div>
+          ) : (
+            <div style={{ textAlign: "right", width: "100%", paddingRight: "10px" }}>
+              <span style={{ color: "#94a3b8" }}>—</span>
             </div>
           ),
 
@@ -932,7 +953,7 @@ export default function Trips() {
             value={form.estimated_hours}
             className="nc-modal-custom-input"
             onChange={is_edit ? handle_edit_change : handle_add_change}
-            disabled={is_edit && form.status !== "scheduled"} // <-- Add this to gray it out
+            disabled={is_edit && form.status !== "scheduled"}
             placeholder="e.g. 4"
           />
         </Col>
@@ -972,7 +993,7 @@ export default function Trips() {
             placeholder="-- Select Route --"
             isClearable
             isDisabled={
-              !form.contract_id || (is_edit && form.status !== "scheduled")
+              !form.contract_id || (is_edit && (form.status !== "scheduled" || is_driver))
             }
             classNamePrefix="react-select"
           />
@@ -1022,7 +1043,7 @@ export default function Trips() {
             }}
             placeholder="-- Select Truck --"
             isClearable
-            isDisabled={is_edit && form.status !== "scheduled"}
+            isDisabled={is_edit && (form.status !== "scheduled" || is_driver)}
             classNamePrefix="react-select"
           />
           <InputError isValid={is_error.truck_id} message="Truck is required" />
@@ -1140,7 +1161,7 @@ export default function Trips() {
         </Col>
         <Col xs={12} md={6}>
           <div className="field-label">
-            ACTUAL FUEL PRICE (₱/L) <span className="required-icon"></span>
+            ACTUAL FUEL PRICE (₱/L)
           </div>
           <Form.Control
             type="number"
@@ -1150,6 +1171,7 @@ export default function Trips() {
             className="nc-modal-custom-input"
             onChange={handle_change}
             placeholder="e.g. 62.50"
+            disabled={is_edit && !can_log_fuel && form.status !== "scheduled"}
           />
         </Col>
       </Row>
@@ -1258,12 +1280,14 @@ export default function Trips() {
             <h1 className="page-title">Trips</h1>
           </Col>
           <Col className="d-flex justify-content-end align-items-center">
-            <button
-              className="add-btn"
-              onClick={() => set_show_add_modal(true)}
-            >
-              Log Trip
-            </button>
+            {can_create_trip && (
+              <button
+                className="add-btn"
+                onClick={() => set_show_add_modal(true)}
+              >
+                Log Trip
+              </button>
+            )}
           </Col>
         </Row>
 
@@ -1500,7 +1524,7 @@ export default function Trips() {
                 TRIP-{String(selected_trip.id).padStart(4, "0")} — Trip Details
               </span>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                {selected_trip?.status === "scheduled" && (
+                {can_start_trip && selected_trip?.status === "scheduled" && (
                   <button
                     className="save-btn"
                     style={{ background: "#2980b9", borderColor: "#2980b9" }}
@@ -1510,7 +1534,7 @@ export default function Trips() {
                     {is_completing ? "Starting..." : "▶ Start Trip"}
                   </button>
                 )}
-                {selected_trip?.status === "in_transit" && (
+                {can_complete_trip && selected_trip?.status === "in_transit" && (
                   <button
                     className="save-btn"
                     style={{ background: "#27ae60", borderColor: "#27ae60" }}
@@ -1528,7 +1552,7 @@ export default function Trips() {
                     ✓ Delivered
                   </span>
                 )}
-                <button
+                {can_edit_trip && <button
                   className="add-btn"
                   onClick={async () => {
                     set_contract_trip_info(null);
@@ -1614,7 +1638,7 @@ export default function Trips() {
                   }}
                 >
                   Edit
-                </button>
+                </button>}
                 <button
                   className="trip-modal-close"
                   onClick={() => set_show_map_modal(false)}

@@ -12,6 +12,7 @@ import {
   createUser,
   updateUser,
   getUserSuggestions,
+  getDriversSuggestions, // Imported helper call
 } from "../../Helpers/apiCalls/Manage/userApi";
 import { toastStyle } from "../../Helpers/Utils/Common";
 import toast from "react-hot-toast";
@@ -36,12 +37,18 @@ export default function Users() {
   const [search_value, set_search_value] = useState(null);
   const [active_role_filter, set_active_role_filter] = useState("");
 
+  // Drivers asynchronous select states
+  const [driver_options, set_driver_options] = useState([]);
+  const [driver_loading, set_driver_loading] = useState(false);
+
   const empty_form = {
     first_name: "",
     last_name: "",
     email: "",
     password: "",
     role: "viewer",
+    driver_id: null,
+    driver_label: "",
   };
   const [add_form, set_add_form] = useState({ ...empty_form });
   const [edit_form, set_edit_form] = useState({ ...empty_form });
@@ -49,16 +56,25 @@ export default function Users() {
     name: false,
     username: false,
     password: false,
+    driver_id: false,
   });
 
   const handle_add_change = (e) => {
     const { name, value } = e.target;
-    set_add_form((prev) => ({ ...prev, [name]: value }));
+    set_add_form((prev) => ({ 
+      ...prev, 
+      [name]: value,
+      ...(name === "role" && value !== "driver" ? { driver_id: null, driver_label: "" } : {})
+    }));
   };
 
   const handle_edit_change = (e) => {
     const { name, value } = e.target;
-    set_edit_form((prev) => ({ ...prev, [name]: value }));
+    set_edit_form((prev) => ({ 
+      ...prev, 
+      [name]: value,
+      ...(name === "role" && value !== "driver" ? { driver_id: null, driver_label: "" } : {})
+    }));
   };
 
   function validate_user(data, for_edit = false) {
@@ -68,6 +84,7 @@ export default function Users() {
       last_name: false,
       email: false,
       password: false,
+      driver_id: false,
     };
     if (!data.first_name) {
       error.first_name = true;
@@ -83,6 +100,10 @@ export default function Users() {
     }
     if (!for_edit && !data.password) {
       error.password = true;
+      is_valid = false;
+    }
+    if (data.role === "driver" && !data.driver_id) {
+      error.driver_id = true;
       is_valid = false;
     }
     set_is_error(error);
@@ -211,7 +232,25 @@ export default function Users() {
     set_user_data_filtered(filtered);
   }
 
-  const form_fields = (form, handle_change, for_edit = false) => (
+  // Dynamic Driver suggestion search function
+  async function handle_driver_search(keyword) {
+    if (!keyword || keyword.trim().length < 1) {
+      set_driver_options([]);
+      return;
+    }
+    set_driver_loading(true);
+    const res = await getDriversSuggestions(keyword);
+    if (res.data?.data?.drivers) {
+      const options = res.data.data.drivers.map((driver) => ({
+        value: driver.id,
+        label: `${driver.first_name} ${driver.last_name}`,
+      }));
+      set_driver_options(options);
+    }
+    set_driver_loading(false);
+  }
+
+  const form_fields = (form, handle_change, set_form_state, for_edit = false) => (
     <div className="mt-3">
       <div className="form-section-label">User Information</div>
       <Row className="nc-modal-custom-row">
@@ -267,9 +306,40 @@ export default function Users() {
             <option value="admin">Admin</option>
             <option value="dispatcher">Dispatcher</option>
             <option value="viewer">Viewer</option>
+            <option value="driver">Driver</option> {/* Added driver option here */}
           </Form.Select>
         </Col>
       </Row>
+
+      {/* Conditionally showing driver list if role equals driver */}
+      {form.role === "driver" && (
+        <Row className="nc-modal-custom-row">
+          <Col xs={12} id="driver-select-container" style={{ position: 'relative' }}>
+            <div className="field-label">LINK TO DRIVER <span className="required-icon">*</span></div>
+            <AntSelect
+              showSearch
+              allowClear
+              placeholder="🔍 Search driver name..."
+              filterOption={false}
+              onSearch={handle_driver_search}
+              loading={driver_loading}
+              options={driver_options}
+              className="w-100"
+              style={{ height: 40 }}
+              value={form.driver_id || undefined}
+              getPopupContainer={() => document.getElementById("driver-select-container")} // Forces it to render on top of the modal
+              onChange={(value, option) => {
+                set_form_state((prev) => ({
+                  ...prev,
+                  driver_id: value || null,
+                  driver_label: option ? option.label : "",
+                }));
+              }}
+            />
+          </Col>
+        </Row>
+      )}
+
       <div className="form-section-label">Security</div>
       <Row className="nc-modal-custom-row">
         <Col xs={6}>
@@ -320,6 +390,7 @@ export default function Users() {
               <option value="admin">Admin</option>
               <option value="dispatcher">Dispatcher</option>
               <option value="viewer">Viewer</option>
+              <option value="driver">Driver</option>
             </Form.Select>
             <AntSelect
               showSearch
@@ -374,6 +445,8 @@ export default function Users() {
                 first_name: row.first_name || "",
                 last_name: row.last_name || "",
                 password: "",
+                driver_id: row.driver_id || null,
+                driver_label: "", 
               });
               set_show_view_modal(true);
             }}
@@ -394,7 +467,7 @@ export default function Users() {
         onSave={handle_create}
         isClicked={is_clicked}
       >
-        {form_fields(add_form, handle_add_change)}
+        {form_fields(add_form, handle_add_change, set_add_form)}
       </AddModal>
       <EditModal
         title="USER"
@@ -404,7 +477,7 @@ export default function Users() {
         onSave={handle_update}
         isClicked={is_clicked}
       >
-        {form_fields(edit_form, handle_edit_change, true)}
+        {form_fields(edit_form, handle_edit_change, set_edit_form, true)}
       </EditModal>
       <ViewModal
         title="USER DETAILS"
@@ -461,6 +534,14 @@ export default function Users() {
                 {selected_row.role || "—"}
               </span>
             </div>
+            {selected_row.role === "driver" && (
+              <div className="view-detail-row">
+                <span className="view-detail-label">CONNECTED DRIVER ID</span>
+                <span className="view-detail-value">
+                  {selected_row.driver_id || "—"}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </ViewModal>

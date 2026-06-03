@@ -60,6 +60,7 @@ export const setUserSession = (token, user) => {
   localStorage.setItem("user_id", user.id);
   localStorage.setItem("name", user.first_name + " " + user.last_name);
   localStorage.setItem("type", user.role);
+  localStorage.setItem("driver_id", user.driver_id || "");
 };
 
 export const removeUserSession = () => {
@@ -67,6 +68,7 @@ export const removeUserSession = () => {
   localStorage.removeItem("user_id");
   localStorage.removeItem("name");
   localStorage.removeItem("type");
+  localStorage.removeItem("driver_id"); 
 };
 
 export const isAdmin = getType() === "admin";
@@ -83,4 +85,8 @@ export const dateTimeFormat = (date) => {
     return moment(date).format("MMM DD, YYYY h:mm A");
   }
   return "";
+};
+
+export const getDriverId = () => {
+  return localStorage.getItem("driver_id") || null;
 };

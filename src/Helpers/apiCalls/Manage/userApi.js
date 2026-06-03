@@ -22,6 +22,7 @@ export const createUser = async (form) => {
       email: form.email,
       password: form.password,
       role: form.role,
+      driver_id: form.driver_id || null, // Added parameter
     });
     return { data: response.data };
   } catch (error) {
@@ -39,6 +40,7 @@ export const updateUser = async (form) => {
       email: form.email,
       password: form.password,
       role: form.role,
+      driver_id: form.driver_id || null, // Added parameter
     });
     return { data: response.data };
   } catch (error) {
@@ -61,6 +63,19 @@ export const deleteUser = async (user_id) => {
 export const getUserSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/users/get_suggestions`, {
+      token: get_token(),
+      keyword,
+    });
+    return { data: response.data };
+  } catch (error) {
+    return { error: error.response };
+  }
+};
+
+// Added API function for searching drivers
+export const getDriversSuggestions = async (keyword) => {
+  try {
+    const response = await getAPICall(`${BASE_URL}/users/get_drivers_suggestions`, {
       token: get_token(),
       keyword,
     });

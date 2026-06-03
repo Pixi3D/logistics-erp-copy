@@ -111,6 +111,15 @@ const MENU_SECTIONS = [
 let global_expanded = null;
 
 const Navbar = ({ onCollapse }) => {
+  const user_role = getType();
+  const is_driver = user_role === "driver";
+
+  const visible_sections = is_driver
+    ? MENU_SECTIONS.filter(section =>
+        section.items.some(item => item.name === "TRIPS")
+      )
+    : MENU_SECTIONS;
+
   const [inactive] = useState(false);
   const [expanded_index, set_expanded_index] = useState(global_expanded);
 
@@ -159,7 +168,7 @@ const Navbar = ({ onCollapse }) => {
 
       {/* Navigation */}
       <div className={`main-menu ${inactive ? "" : "active-menu"}`}>
-        {MENU_SECTIONS.map((section, s_idx) => (
+        {visible_sections.map((section, s_idx) => (
           <div key={s_idx} className="menu-section">
             <ul className="section-list">
               {section.items.map((item, i_idx) => (

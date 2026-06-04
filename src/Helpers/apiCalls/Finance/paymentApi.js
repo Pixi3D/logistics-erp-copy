@@ -51,7 +51,8 @@ export const createPayment = async (form) => {
       check_date:       form.check_date       || null,
       bank_name:        form.bank_name        || null,
       deposit_date:     form.deposit_date     || null,
-      deposited_to:     form.deposited_to     || null,
+      deposited_to:          form.deposited_to          || null,
+      deposited_to_bank_id:  form.deposited_to_bank_id  || null,
       transfer_date:    form.transfer_date    || null,
       remarks:          form.remarks          || null,
     });

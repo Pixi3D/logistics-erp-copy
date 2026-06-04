@@ -67,6 +67,11 @@
   color: #e74c3c;
 }
 
+.status-badge.partial {
+  background: #fef8ec;
+  color: #f39c12;
+}
+
 .status-badge.expired {
   background: #fef0f0;
   color: #e74c3c;

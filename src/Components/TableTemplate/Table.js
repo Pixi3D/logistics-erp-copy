@@ -1,6 +1,7 @@
 import React from "react";
 import DataTable from "react-data-table-component";
 import { SyncLoader } from "react-spinners";
+import NoDataPrompt from "../NoDataPrompt/NoDataPrompt";
 import "./Table.css";
 
 const customStyles = {
@@ -56,17 +57,7 @@ const paginationOptions = {
 };
 
 function NoData() {
-  return (
-    <div style={{
-      padding: "40px",
-      textAlign: "center",
-      fontFamily: "var(--primary-font-medium)",
-      fontSize: "14px",
-      color: "#8a9ab0",
-    }}>
-      No records found.
-    </div>
-  );
+  return <NoDataPrompt />;
 }
 
 function Table({

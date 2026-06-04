@@ -16,7 +16,12 @@ import {
   faUniversity,
 } from "@fortawesome/free-solid-svg-icons";
 import toast from "react-hot-toast";
-import { getName, getType, removeUserSession, toastStyle } from "../../Helpers/Utils/Common";
+import {
+  getName,
+  getType,
+  removeUserSession,
+  toastStyle,
+} from "../../Helpers/Utils/Common";
 import MenuItem from "./Menuitem";
 import "./Navbar.css";
 
@@ -35,7 +40,7 @@ const MENU_SECTIONS = [
         to: "/",
         icon: faTruck,
         subMenus: [
-          { name: "TRUCKS",  to: "/trucks" },
+          { name: "TRUCKS", to: "/trucks" },
           { name: "DRIVERS", to: "/drivers" },
           { name: "HELPERS", to: "/helpers" },
         ],
@@ -70,6 +75,7 @@ const MENU_SECTIONS = [
           { name: "BILLINGS", to: "/billings" },
           { name: "PAYMENTS", to: "/payments" },
           { name: "BANKS", to: "/banks" },
+          { name: "CASH DEPOSITS", to: "/cash-deposits" },
         ],
       },
     ],
@@ -87,9 +93,7 @@ const MENU_SECTIONS = [
         name: "REPORTS",
         to: "/",
         icon: faChartBar,
-        subMenus: [
-          { name: "ACCOUNTS RECEIVABLE", to: "/reports/ar" },
-        ],
+        subMenus: [{ name: "ACCOUNTS RECEIVABLE", to: "/reports/ar" }],
       },
     ],
   },
@@ -115,8 +119,8 @@ const Navbar = ({ onCollapse }) => {
   const is_driver = user_role === "driver";
 
   const visible_sections = is_driver
-    ? MENU_SECTIONS.filter(section =>
-        section.items.some(item => item.name === "TRIPS")
+    ? MENU_SECTIONS.filter((section) =>
+        section.items.some((item) => item.name === "TRIPS")
       )
     : MENU_SECTIONS;
 
@@ -178,9 +182,11 @@ const Navbar = ({ onCollapse }) => {
                   to={item.to}
                   icon={item.icon}
                   subMenus={item.subMenus}
-                  activeSub={item.subMenus.length > 0 
-                    ? item.subMenus.some(sub => is_active(sub.to))
-                    : is_active(item.to)}
+                  activeSub={
+                    item.subMenus.length > 0
+                      ? item.subMenus.some((sub) => is_active(sub.to))
+                      : is_active(item.to)
+                  }
                   inactive={inactive}
                   exact="true"
                   expandManage={expanded_index !== s_idx + "_" + i_idx}

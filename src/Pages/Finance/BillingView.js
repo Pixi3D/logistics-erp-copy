@@ -7,8 +7,11 @@ import PaymentModal from "../../Components/Modals/PaymentModal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   getBillingDetails,
+  updateBilling,
 } from "../../Helpers/apiCalls/Finance/billingApi";
 import { deletePayment } from "../../Helpers/apiCalls/Finance/paymentApi";
+import { DatePicker as AntDatePicker } from "antd";
+import dayjs from "dayjs";
 import { toastStyle } from "../../Helpers/Utils/Common";
 import toast from "react-hot-toast";
 import moment from "moment";
@@ -33,6 +36,9 @@ export default function BillingView() {
   const [is_loading, set_is_loading]           = useState(true);
   const [show_payment_modal, set_show_payment_modal] = useState(false);
   const [is_deleting, set_is_deleting]         = useState(false);
+  const [edit_due_date, set_edit_due_date]     = useState(false);
+  const [due_date_val, set_due_date_val]       = useState(null);
+  const [is_saving_due_date, set_is_saving_due_date] = useState(false);
 
   const fmt = (val) =>
     `₱ ${parseFloat(val || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
@@ -56,6 +62,28 @@ export default function BillingView() {
   useEffect(() => {
     fetch_billing();
   }, []);
+
+  async function handle_save_due_date() {
+    if (!due_date_val) {
+      toast.error("Please select a due date.", { style: toastStyle() });
+      return;
+    }
+    set_is_saving_due_date(true);
+    const res = await updateBilling({
+      billing_id: billing.id,
+      due_date: due_date_val,
+      remarks: billing.remarks,
+      status: billing.status,
+    });
+    if (res.data && res.data.status === "success") {
+      toast.success("Due date updated.", { style: toastStyle() });
+      set_edit_due_date(false);
+      fetch_billing();
+    } else {
+      toast.error("Failed to update due date.", { style: toastStyle() });
+    }
+    set_is_saving_due_date(false);
+  }
 
   async function handle_delete_payment(payment_id) {
     if (!window.confirm("Remove this payment record?")) return;
@@ -123,7 +151,14 @@ export default function BillingView() {
             >
               Back
             </button>
-            {billing.status === "unpaid" && (
+            <button
+              type="button"
+              className="cancel-btn"
+              onClick={() => window.open(`/billings/print/${billing.id}`, "_blank")}
+            >
+              Print
+            </button>
+            {billing.status !== "closed_bill" && (
               <button
                 type="button"
                 className="save-btn"
@@ -150,10 +185,54 @@ export default function BillingView() {
               </div>
             </Col>
             <Col xs={3}>
-              <div className="field-label">DUE DATE</div>
-              <div className="detail-value">
-                {billing.due_date ? moment(billing.due_date).format("MMMM DD, YYYY") : "—"}
+              <div className="field-label">
+                DUE DATE&nbsp;
+                {!edit_due_date && (
+                  <button
+                    type="button"
+                    className="cancel-btn"
+                    style={{ padding: "2px 8px", fontSize: 11, marginLeft: 6 }}
+                    onClick={() => {
+                      set_due_date_val(billing.due_date || null);
+                      set_edit_due_date(true);
+                    }}
+                  >
+                    Edit
+                  </button>
+                )}
               </div>
+              {edit_due_date ? (
+                <div className="d-flex align-items-center gap-2 mt-1">
+                  <AntDatePicker
+                    style={{ width: 160 }}
+                    value={due_date_val ? dayjs(due_date_val) : null}
+                    onChange={(date) => set_due_date_val(date ? date.format("YYYY-MM-DD") : null)}
+                    format="YYYY-MM-DD"
+                    getPopupContainer={(trigger) => trigger.parentElement}
+                  />
+                  <button
+                    type="button"
+                    className="save-btn"
+                    style={{ padding: "4px 10px", fontSize: 12 }}
+                    onClick={handle_save_due_date}
+                    disabled={is_saving_due_date}
+                  >
+                    {is_saving_due_date ? "Saving..." : "Save"}
+                  </button>
+                  <button
+                    type="button"
+                    className="cancel-btn"
+                    style={{ padding: "4px 10px", fontSize: 12 }}
+                    onClick={() => set_edit_due_date(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <div className="detail-value">
+                  {billing.due_date ? moment(billing.due_date).format("MMMM DD, YYYY") : "—"}
+                </div>
+              )}
             </Col>
             <Col xs={3}>
               <div className="field-label">STATUS</div>
@@ -285,7 +364,6 @@ export default function BillingView() {
             type="payments"
             tableData={payments}
             showLoader={is_loading}
-            on_delete={handle_delete_payment}
           />
         </div>
 

@@ -102,8 +102,8 @@ function payment_columns(on_delete) {
     {
       name: "DATE",
       selector: (row) => moment(row.payment_date).format("MMM D, YYYY"),
-      width: "13%",
       wrap: true,
+      grow: 1,
     },
     {
       name: "METHOD",
@@ -112,15 +112,15 @@ function payment_columns(on_delete) {
           {row.payment_method.replace("_", " ")}
         </span>
       ),
-      width: "13%",
       wrap: true,
+      grow: 1,
     },
     {
       name: "AMOUNT",
       selector: (row) => fmt(row.amount),
-      width: "13%",
       wrap: true,
       right: true,
+      grow: 1,
     },
     {
       name: "REF / CHECK NO.",
@@ -130,37 +130,40 @@ function payment_columns(on_delete) {
           return row.reference_number || "—";
         return "—";
       },
-      width: "15%",
       wrap: true,
+      grow: 1,
     },
     {
       name: "BANK",
       selector: (row) => row.bank_name || "—",
-      width: "13%",
       wrap: true,
+      grow: 1,
     },
     {
       name: "REMARKS",
       selector: (row) => row.remarks || "—",
-      width: "20%",
       wrap: true,
+      grow: 2,
     },
-    {
-      name: "",
-      cell: (row) =>
-        on_delete ? (
-          <button
-            type="button"
-            className="attachment-btn attachment-remove"
-            title="Delete payment"
-            onClick={() => on_delete(row.id)}
-          >
-            <FontAwesomeIcon icon={faTrash} />
-          </button>
-        ) : null,
-      width: "8%",
-      wrap: true,
-    },
+    ...(on_delete
+      ? [
+          {
+            name: "",
+            cell: (row) => (
+              <button
+                type="button"
+                className="attachment-btn attachment-remove"
+                title="Delete payment"
+                onClick={() => on_delete(row.id)}
+              >
+                <FontAwesomeIcon icon={faTrash} />
+              </button>
+            ),
+            width: "60px",
+            wrap: true,
+          },
+        ]
+      : []),
   ];
 }
 

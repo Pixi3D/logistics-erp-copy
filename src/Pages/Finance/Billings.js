@@ -37,20 +37,22 @@ export default function Billings() {
     `₱ ${parseFloat(val || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
 
   function StatusBadge(status) {
-    const map = { open_bill: "inactive", closed_bill: "active" };
+    const map = { open_bill: "inactive", partial: "partial", closed_bill: "active" };
     return (
       <span className={`status-badge ${map[status] || status}`}>
         {status === "open_bill"
           ? "Open Invoice"
-          : status === "closed_bill"
-            ? "Closed Invoice"
-            : status}
+          : status === "partial"
+            ? "Partial"
+            : status === "closed_bill"
+              ? "Closed Invoice"
+              : status}
       </span>
     );
   }
 
   function ActionBtn(row) {
-    if (row.status !== "open_bill") return "";
+    if (row.status !== "open_bill" && row.status !== "partial") return "";
     return (
       <button
         type="button"
@@ -69,13 +71,13 @@ export default function Billings() {
 
   function apply_tab_filter(data, tab) {
     if (tab === "all") return data;
-    if (tab === "partial") return data.filter((row) => row.status === "open_bill" && parseFloat(row.amount_paid) > 0);
+    if (tab === "partial") return data.filter((row) => row.status === "partial");
     return data.filter((row) => row.status === tab);
   }
 
   function get_tab_count(tab) {
     if (tab === "all") return billing_data.length;
-    if (tab === "partial") return billing_data.filter((row) => row.status === "open_bill" && parseFloat(row.amount_paid) > 0).length;
+    if (tab === "partial") return billing_data.filter((row) => row.status === "partial").length;
     return billing_data.filter((row) => row.status === tab).length;
   }
 

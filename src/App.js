@@ -31,9 +31,12 @@ import Trips from "./Pages/Trips/Trips";
 import Trail from "./Pages/Trail/Trail";
 import Billings from "./Pages/Finance/Billings";
 import BillingView from "./Pages/Finance/BillingView";
+import BillingPrint from "./Pages/Finance/BillingPrint";
 import Payments from "./Pages/Finance/Payments";
 import PaymentView from "./Pages/Finance/PaymentView";
 import BillingForm from "./Pages/Finance/BillingForm";
+import Banks from "./Pages/Finance/Banks";
+import CashDeposits from "./Pages/Finance/CashDeposits";
 import AccountsReceivable from "./Pages/Reports/AccountsReceivable";
 
 // Auth guard — checks localStorage token
@@ -218,6 +221,16 @@ function App() {
             </PrivateRoute>
           }
         />
+
+        <Route
+          path="/billings/print/:id"
+          element={
+            <PrivateRoute>
+              <BillingPrint />
+            </PrivateRoute>
+          }
+        />
+
         <Route
           path="/payments"
           element={
@@ -239,6 +252,23 @@ function App() {
           element={
             <PrivateRoute>
               <BillingForm />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/banks"
+          element={
+            <PrivateRoute>
+              <Banks />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cash-deposits"
+          element={
+            <PrivateRoute>
+              <CashDeposits />
             </PrivateRoute>
           }
         />

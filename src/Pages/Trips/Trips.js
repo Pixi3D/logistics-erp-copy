@@ -893,6 +893,8 @@ export default function Trips() {
                 !form.contract_id || (is_edit && form.status !== "scheduled")
               }
               disabledDate={(current) => {
+                const today = dayjs().startOf("day"); 
+                if (current.isBefore(today)) return true;
                 if (!current) return false;
                 const start = contract_date_range.start
                   ? dayjs(contract_date_range.start).startOf("day")

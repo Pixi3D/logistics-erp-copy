@@ -68,26 +68,26 @@ export default function AccountsReceivable() {
   }
 
   async function handle_customer_search(keyword) {
-    if (!keyword) return;
+    if (keyword === undefined || keyword === null) return;
     const res = await getArCustomerSuggestions(keyword);
-    if (res.data && Array.isArray(res.data.data)) {
+    if (res.data?.data?.customers) {
       set_customer_options(
-        res.data.data.map((c) => ({
+        res.data.data.customers.map((c) => ({
           value: c.id,
-          label: c.name || c.trade_name || c.customer_name,
+          label: c.label.split("—")[1]?.trim() || c.label,
         }))
       );
     }
   }
 
   async function handle_contract_search(keyword) {
-    if (!keyword) return;
-    const res = await getArContractSuggestions(keyword);
-    if (res.data && Array.isArray(res.data.data)) {
+    if (keyword === undefined || keyword === null) return;
+    const contract_res = await getArContractSuggestions(keyword);
+    if (contract_res.data?.data?.contracts) {
       set_contract_options(
-        res.data.data.map((c) => ({
+        contract_res.data.data.contracts.map((c) => ({
           value: c.id,
-          label: c.contract_number,
+          label: c.label,
         }))
       );
     }
@@ -214,6 +214,7 @@ export default function AccountsReceivable() {
                 allowClear
                 style={{ width: "100%" }}
                 placeholder="Search customer..."
+                value={selected_customer}
                 filterOption={false}
                 onSearch={handle_customer_search}
                 onSelect={handle_customer_select}
@@ -228,6 +229,7 @@ export default function AccountsReceivable() {
                 allowClear
                 style={{ width: "100%" }}
                 placeholder="Search contract..."
+                value={selected_contract}
                 filterOption={false}
                 onSearch={handle_contract_search}
                 onSelect={handle_contract_select}

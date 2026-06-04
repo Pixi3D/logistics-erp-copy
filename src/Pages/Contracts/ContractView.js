@@ -95,7 +95,9 @@ export default function ContractView() {
         <div className="page">
           <Navbar onCollapse={(v) => set_inactive(v)} active={"CONTRACTS"} />
         </div>
-        <div className={`manager-container ${inactive ? "inactive" : "active"}`}>
+        <div
+          className={`manager-container ${inactive ? "inactive" : "active"}`}
+        >
           <p style={{ color: "#aaa", marginTop: 40 }}>Loading contract...</p>
         </div>
       </div>
@@ -108,7 +110,9 @@ export default function ContractView() {
         <div className="page">
           <Navbar onCollapse={(v) => set_inactive(v)} active={"CONTRACTS"} />
         </div>
-        <div className={`manager-container ${inactive ? "inactive" : "active"}`}>
+        <div
+          className={`manager-container ${inactive ? "inactive" : "active"}`}
+        >
           <p style={{ color: "#aaa", marginTop: 40 }}>Contract not found.</p>
         </div>
       </div>
@@ -156,7 +160,8 @@ export default function ContractView() {
   const included = trip_summary?.included_trips ?? contract.included_trips ?? 0;
   const used = trip_summary?.total_trips_used ?? 0;
   const excess = Math.max(0, used - included);
-  const pct = included > 0 ? Math.min(100, Math.round((used / included) * 100)) : 0;
+  const pct =
+    included > 0 ? Math.min(100, Math.round((used / included) * 100)) : 0;
   const bar_color = pct >= 100 ? "#c0392b" : pct >= 75 ? "#e0a030" : "#27ae60";
 
   return (
@@ -166,10 +171,12 @@ export default function ContractView() {
       </div>
 
       <div className={`manager-container ${inactive ? "inactive" : "active"}`}>
-
         {/* Breadcrumb */}
         <div className="add-customer-breadcrumb">
-          <span className="breadcrumb-link" onClick={() => navigate("/contracts")}>
+          <span
+            className="breadcrumb-link"
+            onClick={() => navigate("/contracts")}
+          >
             Contracts
           </span>
           <span className="breadcrumb-sep">›</span>
@@ -181,29 +188,46 @@ export default function ContractView() {
         {/* Header */}
         <div className="add-customer-header">
           <div>
-            <h1 className="page-title">{contract.contract_number || "Contract Details"}</h1>
+            <h1 className="page-title">
+              {contract.contract_number || "Contract Details"}
+            </h1>
             <p className="page-subtitle">{contract.customer_name || "—"}</p>
           </div>
           <div className="add-customer-actions">
-            <button className="cancel-btn" onClick={() => navigate("/contracts")}>Back</button>
-            <button className="save-btn" onClick={() => navigate("/contracts/form", { state: { contract: get_plain_contract(contract) } })}>
+            <button
+              className="cancel-btn"
+              onClick={() => navigate("/contracts")}
+            >
+              Back
+            </button>
+            <button
+              className="save-btn"
+              onClick={() =>
+                navigate("/contracts/form", {
+                  state: { contract: get_plain_contract(contract) },
+                })
+              }
+            >
               Edit Contract
             </button>
           </div>
         </div>
 
-      <div className="biodata-card">
-
+        <div className="biodata-card">
           {/* ── Customer ── */}
           <div className="biodata-section-label">Customer</div>
           <Row className="nc-modal-custom-row">
             <Col xs={6}>
               <div className="field-label">CUSTOMER</div>
-              <div className="detail-value">{contract.customer_name || "—"}</div>
+              <div className="detail-value">
+                {contract.customer_name || "—"}
+              </div>
             </Col>
             <Col xs={6}>
               <div className="field-label">AUTHORIZED REPRESENTATIVE</div>
-              <div className="detail-value">{contract.authorized_representative || "—"}</div>
+              <div className="detail-value">
+                {contract.authorized_representative || "—"}
+              </div>
             </Col>
           </Row>
 
@@ -212,29 +236,43 @@ export default function ContractView() {
           <Row className="nc-modal-custom-row">
             <Col xs={3}>
               <div className="field-label">CONTRACT NO.</div>
-              <div className="detail-value">{contract.contract_number || "—"}</div>
+              <div className="detail-value">
+                {contract.contract_number || "—"}
+              </div>
             </Col>
             <Col xs={3}>
               <div className="field-label">DATE SIGNED</div>
-              <div className="detail-value">{contract.date_signed ? dateFormat(contract.date_signed) : "—"}</div>
+              <div className="detail-value">
+                {contract.date_signed ? dateFormat(contract.date_signed) : "—"}
+              </div>
             </Col>
             <Col xs={3}>
               <div className="field-label">START DATE</div>
-              <div className="detail-value">{contract.start_date ? dateFormat(contract.start_date) : "—"}</div>
+              <div className="detail-value">
+                {contract.start_date ? dateFormat(contract.start_date) : "—"}
+              </div>
             </Col>
             <Col xs={3}>
               <div className="field-label">END DATE</div>
-              <div className="detail-value">{contract.end_date ? dateFormat(contract.end_date) : "Open-ended"}</div>
+              <div className="detail-value">
+                {contract.end_date
+                  ? dateFormat(contract.end_date)
+                  : "Open-ended"}
+              </div>
             </Col>
           </Row>
           <Row className="nc-modal-custom-row">
             <Col xs={3}>
               <div className="field-label">STATUS</div>
-              <span className={`status-badge ${contract.status}`}>{contract.status}</span>
+              <span className={`status-badge ${contract.status}`}>
+                {contract.status}
+              </span>
             </Col>
             <Col xs={3}>
               <div className="field-label">PAYMENT TERMS</div>
-              <div className="detail-value">{contract.payment_terms || "—"}</div>
+              <div className="detail-value">
+                {contract.payment_terms || "—"}
+              </div>
             </Col>
           </Row>
 
@@ -243,33 +281,51 @@ export default function ContractView() {
           <Row className="nc-modal-custom-row">
             <Col xs={3}>
               <div className="field-label">MONTHLY RATE</div>
-              <div className="detail-value">₱ {formatAmount(contract.monthly_rate || 0)}</div>
+              <div className="detail-value">
+                ₱ {formatAmount(contract.monthly_rate || 0)}
+              </div>
             </Col>
             <Col xs={3}>
               <div className="field-label">INCLUDED TRIPS / MONTH</div>
-              <div className="detail-value">{contract.included_trips || "—"}</div>
+              <div className="detail-value">
+                {contract.included_trips || "—"}
+              </div>
             </Col>
             <Col xs={3}>
               <div className="field-label">EXCESS TRIP CHARGE</div>
-              <div className="detail-value">₱ {formatAmount(contract.excess_trip_charge || 0)}</div>
+              <div className="detail-value">
+                ₱ {formatAmount(contract.excess_trip_charge || 0)}
+              </div>
             </Col>
             <Col xs={3}>
               <div className="field-label">FUEL PRICE / LITER</div>
-              <div className="detail-value">₱ {formatAmount(contract.fuel_price_per_liter || 0)}</div>
+              <div className="detail-value">
+                ₱ {formatAmount(contract.fuel_price_per_liter || 0)}
+              </div>
             </Col>
           </Row>
-
+          <Row className="nc-modal-custom-row">
+            <Col xs={3}>
+              <div className="field-label">KM PER LITER</div>
+              <div className="detail-value">
+                {contract.km_per_liter ? `${contract.km_per_liter} km/L` : "—"}
+              </div>
+            </Col>
+          </Row>
         </div>
 
         {/* ── Trip Usage + Routes side by side ── */}
         <Row className="g-3 mb-3 mt-3">
-
           {/* Trip Usage */}
           <Col xs={12} md={6}>
             <div style={card_style}>
-              <div className="form-section-label" style={{ marginBottom: 10 }}>Trip Usage</div>
+              <div className="form-section-label" style={{ marginBottom: 10 }}>
+                Trip Usage
+              </div>
               {trip_summary === null ? (
-                <p style={{ color: "#aaa", fontSize: 13 }}>Trip usage data unavailable.</p>
+                <p style={{ color: "#aaa", fontSize: 13 }}>
+                  Trip usage data unavailable.
+                </p>
               ) : (
                 <>
                   <Row className="g-2 mb-3">
@@ -278,25 +334,84 @@ export default function ContractView() {
                         <div style={stat_label_style}>TRIPS USED</div>
                         <div style={stat_value_style}>
                           {used}
-                          <span style={{ fontSize: 12, color: "#7a8fa6", marginLeft: 4 }}>/ {included}</span>
+                          <span
+                            style={{
+                              fontSize: 12,
+                              color: "#7a8fa6",
+                              marginLeft: 4,
+                            }}
+                          >
+                            / {included}
+                          </span>
                         </div>
                       </div>
                     </Col>
                     <Col xs={6}>
-                      <div style={{ ...stat_card_style, background: excess > 0 ? "#fff5f5" : "#f7fbfd", border: `1px solid ${excess > 0 ? "#f5c6cb" : "#edf0f4"}` }}>
+                      <div
+                        style={{
+                          ...stat_card_style,
+                          background: excess > 0 ? "#fff5f5" : "#f7fbfd",
+                          border: `1px solid ${excess > 0 ? "#f5c6cb" : "#edf0f4"}`,
+                        }}
+                      >
                         <div style={stat_label_style}>EXCESS TRIPS</div>
-                        <div style={{ ...stat_value_style, color: excess > 0 ? "#c0392b" : "#2d3e4e" }}>
+                        <div
+                          style={{
+                            ...stat_value_style,
+                            color: excess > 0 ? "#c0392b" : "#2d3e4e",
+                          }}
+                        >
                           {excess}
-                          {excess > 0 && <span style={{ fontSize: 11, marginLeft: 4 }}>+₱{formatAmount(excess * (contract.excess_trip_charge || 0))}</span>}
+                          {excess > 0 && (
+                            <span style={{ fontSize: 11, marginLeft: 4 }}>
+                              +₱
+                              {formatAmount(
+                                excess * (contract.excess_trip_charge || 0),
+                              )}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </Col>
                   </Row>
-                  <div style={{ fontSize: 11, color: "#7a8fa6", marginBottom: 4, fontFamily: "var(--primary-font-medium)" }}>USAGE</div>
-                  <div style={{ background: "#e0e0e0", borderRadius: 6, height: 8, overflow: "hidden", marginBottom: 4 }}>
-                    <div style={{ width: `${pct}%`, background: bar_color, height: "100%", borderRadius: 6, transition: "width 0.3s" }} />
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: "#7a8fa6",
+                      marginBottom: 4,
+                      fontFamily: "var(--primary-font-medium)",
+                    }}
+                  >
+                    USAGE
                   </div>
-                  <div style={{ fontSize: 12, color: bar_color, fontFamily: "var(--primary-font-bold)" }}>{pct}%</div>
+                  <div
+                    style={{
+                      background: "#e0e0e0",
+                      borderRadius: 6,
+                      height: 8,
+                      overflow: "hidden",
+                      marginBottom: 4,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        background: bar_color,
+                        height: "100%",
+                        borderRadius: 6,
+                        transition: "width 0.3s",
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      color: bar_color,
+                      fontFamily: "var(--primary-font-bold)",
+                    }}
+                  >
+                    {pct}%
+                  </div>
                 </>
               )}
             </div>
@@ -306,20 +421,58 @@ export default function ContractView() {
           <Col xs={12} md={6}>
             <div style={card_style}>
               <div className="form-section-label" style={{ marginBottom: 10 }}>
-                Routes <span style={{ color: "#aaa", fontSize: 12 }}>({routes.length})</span>
+                Routes{" "}
+                <span style={{ color: "#aaa", fontSize: 12 }}>
+                  ({routes.length})
+                </span>
               </div>
               {routes.length === 0 ? (
-                <p style={{ color: "#aaa", fontSize: 13 }}>No routes defined.</p>
+                <p style={{ color: "#aaa", fontSize: 13 }}>
+                  No routes defined.
+                </p>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                >
                   {routes.map((route, i) => (
-                    <div key={i} style={{ background: "#f7fbfd", border: "1px solid #edf0f4", borderRadius: 8, padding: "10px 12px" }}>
-                      <div style={{ fontFamily: "var(--primary-font-bold)", fontSize: 12, color: "#7a8fa6", marginBottom: 4 }}>Route {i + 1}</div>
-                      <div style={{ fontSize: 13, color: "#2d3e4e", fontFamily: "var(--primary-font-medium)" }}>
+                    <div
+                      key={i}
+                      style={{
+                        background: "#f7fbfd",
+                        border: "1px solid #edf0f4",
+                        borderRadius: 8,
+                        padding: "10px 12px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontFamily: "var(--primary-font-bold)",
+                          fontSize: 12,
+                          color: "#7a8fa6",
+                          marginBottom: 4,
+                        }}
+                      >
+                        Route {i + 1}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 13,
+                          color: "#2d3e4e",
+                          fontFamily: "var(--primary-font-medium)",
+                        }}
+                      >
                         {route.origin || "—"} → {route.destination || "—"}
                       </div>
-                      {route.distance_km && <div style={{ fontSize: 12, color: "#7a8fa6" }}>{route.distance_km} km</div>}
-                      {route.remarks && <div style={{ fontSize: 12, color: "#7a8fa6" }}>{route.remarks}</div>}
+                      {route.distance_km && (
+                        <div style={{ fontSize: 12, color: "#7a8fa6" }}>
+                          {route.distance_km} km
+                        </div>
+                      )}
+                      {route.remarks && (
+                        <div style={{ fontSize: 12, color: "#7a8fa6" }}>
+                          {route.remarks}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -331,31 +484,86 @@ export default function ContractView() {
           {contract.remarks && (
             <Col xs={12} md={6}>
               <div style={card_style}>
-                <div className="form-section-label" style={{ marginBottom: 10 }}>Remarks</div>
-                <p style={{ fontSize: 13, color: "#2d3e4e", margin: 0 }}>{contract.remarks}</p>
+                <div
+                  className="form-section-label"
+                  style={{ marginBottom: 10 }}
+                >
+                  Remarks
+                </div>
+                <p style={{ fontSize: 13, color: "#2d3e4e", margin: 0 }}>
+                  {contract.remarks}
+                </p>
               </div>
             </Col>
           )}
-
         </Row>
 
         {/* ── Trip List ── */}
         {trip_summary?.trips && trip_summary.trips.length > 0 && (
           <div style={{ ...card_style, marginBottom: 24 }}>
             <div className="form-section-label" style={{ marginBottom: 10 }}>
-              Trip Log <span style={{ color: "#aaa", fontSize: 12 }}>({trip_summary.trips.length})</span>
+              Trip Log{" "}
+              <span style={{ color: "#aaa", fontSize: 12 }}>
+                ({trip_summary.trips.length})
+              </span>
             </div>
-            <div style={{ border: "1px solid #edf0f4", borderRadius: 8, overflow: "hidden", maxHeight: 300, overflowY: "auto" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "100px 1fr", background: "#f0f4f8", padding: "7px 14px", fontFamily: "var(--primary-font-bold)", fontSize: 11, color: "#7a8fa6", letterSpacing: "0.5px", position: "sticky", top: 0 }}>
+            <div
+              style={{
+                border: "1px solid #edf0f4",
+                borderRadius: 8,
+                overflow: "hidden",
+                maxHeight: 300,
+                overflowY: "auto",
+              }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "100px 1fr",
+                  background: "#f0f4f8",
+                  padding: "7px 14px",
+                  fontFamily: "var(--primary-font-bold)",
+                  fontSize: 11,
+                  color: "#7a8fa6",
+                  letterSpacing: "0.5px",
+                  position: "sticky",
+                  top: 0,
+                }}
+              >
                 <span>DATE</span>
                 <span>ROUTE</span>
               </div>
               {trip_summary.trips.map((trip, i) => (
-                <div key={i} style={{ display: "grid", gridTemplateColumns: "100px 1fr", padding: "7px 14px", borderTop: "1px solid #edf0f4", fontSize: 13, background: i % 2 === 0 ? "#fff" : "#fafbfc", alignItems: "center" }}>
-                  <span style={{ color: "#7a8fa6", fontSize: 12 }}>{trip.trip_date ? dateFormat(trip.trip_date) : "—"}</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                    <span style={{ color: "#2d3e4e" }}>{trip.origin || "—"} → {trip.destination || "—"}</span>
-                    <span className={`status-badge ${trip.is_excess == 1 ? "excess" : "included"}`} style={{ fontSize: 10, padding: "1px 7px" }}>
+                <div
+                  key={i}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "100px 1fr",
+                    padding: "7px 14px",
+                    borderTop: "1px solid #edf0f4",
+                    fontSize: 13,
+                    background: i % 2 === 0 ? "#fff" : "#fafbfc",
+                    alignItems: "center",
+                  }}
+                >
+                  <span style={{ color: "#7a8fa6", fontSize: 12 }}>
+                    {trip.trip_date ? dateFormat(trip.trip_date) : "—"}
+                  </span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span style={{ color: "#2d3e4e" }}>
+                      {trip.origin || "—"} → {trip.destination || "—"}
+                    </span>
+                    <span
+                      className={`status-badge ${trip.is_excess == 1 ? "excess" : "included"}`}
+                      style={{ fontSize: 10, padding: "1px 7px" }}
+                    >
                       {trip.is_excess == 1 ? "Excess" : "Included"}
                     </span>
                   </span>
@@ -364,7 +572,6 @@ export default function ContractView() {
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

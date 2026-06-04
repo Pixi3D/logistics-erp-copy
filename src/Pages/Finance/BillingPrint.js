@@ -33,19 +33,10 @@ export default function BillingPrint() {
   useEffect(() => { fetch_billing(); }, []);
 
   function handle_print() {
-    toast.loading("Preparing invoice...", { style: toastStyle() });
-    setTimeout(() => {
-      toast.dismiss();
-      const prev_title = document.title;
-      document.title = billing?.billing_number || "Invoice";
-      const print_contents = document.getElementById("printablediv").innerHTML;
-      const original_contents = document.body.innerHTML;
-      document.body.innerHTML = print_contents;
-      window.print();
-      document.body.innerHTML = original_contents;
-      document.title = prev_title;
-      window.location.reload();
-    }, 800);
+    const prev_title = document.title;
+    document.title = billing?.billing_number || "Invoice";
+    window.print();
+    document.title = prev_title;
   }
 
   if (is_loading) {
@@ -90,13 +81,15 @@ export default function BillingPrint() {
             maxWidth: 780,
             margin: "0 auto",
             fontSize: 12,
+            minHeight: "auto",
           }}
         >
           <style>{`
             @media print {
               #print-actions { display: none !important; }
               body { margin: 0; padding: 0; }
-              @page { size: A4; margin: 16mm 14mm; }
+              @page { size: A4 portrait; margin: 16mm 14mm; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             }
             .p-divider { border: none; border-top: 1.5px solid #2d3e4e; margin: 10px 0; }
             .p-divider-light { border: none; border-top: 1px solid #e0e4e8; margin: 6px 0; }
@@ -107,7 +100,7 @@ export default function BillingPrint() {
               letter-spacing: 0.06em;
               text-transform: uppercase;
               margin-bottom: 5px;
-              margin-top: 12px;
+              margin-top: 24px;
             }
             th.print-th {
               padding: 6px 8px;
@@ -158,9 +151,6 @@ export default function BillingPrint() {
                 ["CONTRACT NO.",    billing.contract_number || "—"],
                 ["ADDRESS",         billing.trade_address || "—"],
                 ["TIN",             billing.tin || "—"],
-                ["BILLING PERIOD",  billing.billing_period_start && billing.billing_period_end
-                  ? `${moment(billing.billing_period_start).format("MMM D")} – ${moment(billing.billing_period_end).format("MMM D, YYYY")}`
-                  : "—"],
               ].map(([label, value]) => (
                 <tr key={label}>
                   <td style={{ width: "22%", padding: "3px 0", fontSize: 11, color: "#777", fontWeight: "bold" }}>{label}</td>
@@ -175,17 +165,13 @@ export default function BillingPrint() {
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr>
-                {[
-                  ["Trip No.",        false],
-                  ["Date",            false],
-                  ["Origin",          false],
-                  ["Destination",     false],
-                  ["Distance (km)",   false],
-                  ["Fuel Surcharge",  true],
-                  ["Excess Charge",   true],
-                ].map(([h, right]) => (
-                  <th key={h} className="print-th" style={{ textAlign: right ? "right" : "left" }}>{h}</th>
-                ))}
+                <th className="print-th" style={{ width: "4%", textAlign: "left" }}>#</th>
+                <th className="print-th" style={{ width: "11%", textAlign: "left" }}>TRIP DATE</th>
+                <th className="print-th" style={{ width: "24%", textAlign: "left" }}>ROUTE</th>
+                <th className="print-th" style={{ width: "8%", textAlign: "left" }}>TRUCK</th>
+                <th className="print-th" style={{ width: "13%", textAlign: "right" }}>TRIP CHARGE</th>
+                <th className="print-th" style={{ width: "20%", textAlign: "right" }}>ACTUAL FUEL PRICE</th>
+                <th className="print-th" style={{ width: "20%", textAlign: "right" }}>FUEL SURCHARGE</th>
               </tr>
             </thead>
             <tbody>
@@ -194,13 +180,23 @@ export default function BillingPrint() {
               ) : (
                 trips.map((t, i) => (
                   <tr key={i} style={{ background: i % 2 === 0 ? "#f9fbfc" : "#fff" }}>
-                    <td className="print-td">{t.trip_number || "—"}</td>
+                    <td className="print-td">{i + 1}</td>
                     <td className="print-td">{t.trip_date ? moment(t.trip_date).format("MMM D, YYYY") : "—"}</td>
-                    <td className="print-td">{t.origin || "—"}</td>
-                    <td className="print-td">{t.destination || "—"}</td>
-                    <td className="print-td">{t.distance_km || "—"}</td>
-                    <td className="print-td" style={{ textAlign: "right" }}>{fmt(t.fuel_surcharge)}</td>
-                    <td className="print-td" style={{ textAlign: "right" }}>{fmt(t.excess_charge)}</td>
+                    <td className="print-td">
+                      {t.distance_km
+                        ? `${t.origin} → ${t.destination} (${t.distance_km} km)`
+                        : `${t.origin || "—"} → ${t.destination || "—"}`}
+                    </td>
+                    <td className="print-td">{t.plate_number || "—"}</td>
+                    <td className="print-td" style={{ textAlign: "right" }}>
+                      {parseFloat(t.excess_charge || 0) > 0 ? fmt(t.excess_charge) : "—"}
+                    </td>
+                    <td className="print-td" style={{ textAlign: "right" }}>
+                      {parseFloat(t.actual_fuel_price || 0) > 0 ? fmt(t.actual_fuel_price) : "—"}
+                    </td>
+                    <td className="print-td" style={{ textAlign: "right" }}>
+                      {parseFloat(t.fuel_additional_charge || 0) > 0 ? fmt(t.fuel_additional_charge) : "—"}
+                    </td>
                   </tr>
                 ))
               )}
@@ -211,7 +207,7 @@ export default function BillingPrint() {
           <div className="section-title">Billing Summary</div>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr>
+              <tr style={{ backgroundColor: "#1a2e40" }}>
                 <th className="print-th" style={{ width: "70%", textAlign: "left" }}>Description</th>
                 <th className="print-th" style={{ textAlign: "right" }}>Amount</th>
               </tr>
@@ -223,21 +219,13 @@ export default function BillingPrint() {
                 ["Fuel Surcharge Total", billing.fuel_surcharge_total],
               ].map(([label, val], i) => (
                 <tr key={label} style={{ background: i % 2 === 0 ? "#f9fbfc" : "#fff" }}>
-                  <td className="print-td">{label}</td>
-                  <td className="print-td" style={{ textAlign: "right" }}>{fmt(val)}</td>
+                  <td style={{ padding: "8px 12px", borderBottom: "1px solid #f0f0f0", fontSize: 11, color: "#444" }}>{label}</td>
+                  <td style={{ padding: "8px 12px", textAlign: "right", borderBottom: "1px solid #f0f0f0", fontSize: 11, color: "#444" }}>{fmt(val)}</td>
                 </tr>
               ))}
-              <tr style={{ borderTop: "2px solid #2d3e4e" }}>
-                <td style={{ padding: "6px 8px", fontWeight: "bold", fontSize: 12, color: "#1a2e40" }}>GRAND TOTAL</td>
-                <td style={{ padding: "6px 8px", textAlign: "right", fontWeight: "bold", fontSize: 13, color: "#5ac8e1" }}>{fmt(billing.grand_total)}</td>
-              </tr>
-              <tr>
-                <td style={{ padding: "4px 8px", fontSize: 11, color: "#444" }}>Amount Paid</td>
-                <td style={{ padding: "4px 8px", textAlign: "right", fontSize: 11, color: "#27ae60" }}>{fmt(billing.amount_paid)}</td>
-              </tr>
-              <tr>
-                <td style={{ padding: "4px 8px", fontSize: 11, color: "#444" }}>Balance</td>
-                <td style={{ padding: "4px 8px", textAlign: "right", fontSize: 11, color: parseFloat(billing.balance) > 0 ? "#dc3545" : "#27ae60" }}>{fmt(billing.balance)}</td>
+              <tr style={{ borderTop: "2px solid #edf0f4" }}>
+                <td style={{ padding: "10px 12px", fontWeight: "bold", fontSize: 12, color: "#1a2e40" }}>GRAND TOTAL</td>
+                <td style={{ padding: "10px 12px", textAlign: "right", fontWeight: "bold", fontSize: 14, color: "#5ac8e1" }}>{fmt(billing.grand_total)}</td>
               </tr>
             </tbody>
           </table>

@@ -139,17 +139,6 @@ export default function Banks() {
         >
           Edit
         </button>
-        <button
-          type="button"
-          className="cancel-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            set_selected_bank(row);
-            set_show_delete(true);
-          }}
-        >
-          Delete
-        </button>
       </div>
     );
   }
@@ -224,7 +213,7 @@ export default function Banks() {
           <span className="page-title">Edit Bank</span>
         </Modal.Header>
         <Modal.Body className="px-4 py-3">
-          <BankForm form={form} handle_change={handle_change} is_error={is_error} />
+          <BankForm form={form} handle_change={handle_change} is_error={is_error} is_edit={true} />
         </Modal.Body>
         <Modal.Footer>
           <button type="button" className="button-secondary" onClick={() => set_show_edit(false)}>Cancel</button>
@@ -254,7 +243,7 @@ export default function Banks() {
   );
 }
 
-function BankForm({ form, handle_change, is_error }) {
+function BankForm({ form, handle_change, is_error, is_edit }) {
   return (
     <>
       <div className="field-label">BANK NAME <span className="required-icon">*</span></div>
@@ -266,6 +255,7 @@ function BankForm({ form, handle_change, is_error }) {
         className="nc-modal-custom-input form-control mb-2"
         style={{ borderColor: is_error.bank_name ? "red" : "" }}
         placeholder="e.g. BDO"
+        disabled={is_edit}
       />
       {is_error.bank_name && <small style={{ color: "red" }}>Bank name is required</small>}
 
@@ -302,6 +292,7 @@ function BankForm({ form, handle_change, is_error }) {
         className="nc-modal-custom-input form-control mb-2"
         style={{ borderColor: is_error.beginning_bal ? "red" : "" }}
         placeholder="0.00"
+        disabled={is_edit}
       />
       {is_error.beginning_bal && <small style={{ color: "red" }}>{typeof is_error.beginning_bal === "string" ? is_error.beginning_bal : "Beginning balance is required"}</small>}
     </>

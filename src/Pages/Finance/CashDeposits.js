@@ -80,6 +80,7 @@ export default function CashDeposits() {
     set_is_loading(true);
     const res = await getUndepositedPayments();
     if (res.data && res.data.data) {
+      console.log("UNDEPOSITED SAMPLE:", res.data.data[0]);
       set_undeposited_data(res.data.data);
     } else {
       set_undeposited_data([]);
@@ -226,7 +227,14 @@ export default function CashDeposits() {
     fetch_customers();
   }, []);
 
-  const undeposited_table_data = undeposited_data.map((p) => ({
+  const filtered_undeposited = undeposited_data.filter((p) => {
+    const matches_customer = !filter_customer_id || Number(p.customer_id) === Number(filter_customer_id);
+    const matches_date_from = !filter_date_range?.[0] || moment(p.payment_date).isSameOrAfter(filter_date_range[0], 'day');
+    const matches_date_to = !filter_date_range?.[1] || moment(p.payment_date).isSameOrBefore(filter_date_range[1], 'day');
+    return matches_customer && matches_date_from && matches_date_to;
+  });
+
+  const undeposited_table_data = filtered_undeposited.map((p) => ({
     ...p,
     payment_date_display: moment(p.payment_date).format("MMM D, YYYY"),
     amount_display: fmt(p.amount),

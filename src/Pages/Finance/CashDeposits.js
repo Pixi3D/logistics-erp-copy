@@ -11,6 +11,8 @@ import {
   deleteDeposit,
   getDepositDetails,
   searchDeposits,
+  getDepositAttachments,
+  downloadDepositAttachment,
 } from "../../Helpers/apiCalls/Finance/cashDepositApi";
 import { getAllBanks } from "../../Helpers/apiCalls/Finance/bankApi";
 import { getAllCustomers } from "../../Helpers/apiCalls/Manage/customerApi";
@@ -49,6 +51,7 @@ export default function CashDeposits() {
   // form
   const [form, set_form] = useState({ ...empty_form });
   const [is_error, set_is_error] = useState({});
+  const [deposit_slip, set_deposit_slip] = useState(null);
 
   // deposit history filters
   const [filter_bank_id, set_filter_bank_id] = useState(null);
@@ -61,6 +64,12 @@ export default function CashDeposits() {
   const [breakdown_deposit, set_breakdown_deposit] = useState(null);
   const [breakdown_rows, set_breakdown_rows] = useState([]);
   const [breakdown_loading, set_breakdown_loading] = useState(false);
+
+  // view deposit modal
+  const [show_view_modal, set_show_view_modal] = useState(false);
+  const [view_deposit, set_view_deposit] = useState(null);
+  const [view_attachments, set_view_attachments] = useState([]);
+  const [view_attachments_loading, set_view_attachments_loading] = useState(false);
 
   function handle_change(e) {
     const { name, value } = e.target;
@@ -139,15 +148,15 @@ export default function CashDeposits() {
   }
 
   async function handle_row_click(deposit) {
-    set_breakdown_deposit(deposit);
-    set_breakdown_rows([]);
-    set_show_breakdown_modal(true);
-    set_breakdown_loading(true);
-    const res = await getDepositDetails(deposit.id);
+    set_view_deposit(deposit);
+    set_view_attachments([]);
+    set_show_view_modal(true);
+    set_view_attachments_loading(true);
+    const res = await getDepositAttachments(deposit.id);
     if (res.data && res.data.data) {
-      set_breakdown_rows(res.data.data);
+      set_view_attachments(res.data.data);
     }
-    set_breakdown_loading(false);
+    set_view_attachments_loading(false);
   }
 
   async function fetch_banks() {
@@ -176,13 +185,14 @@ export default function CashDeposits() {
       deposit_date: form.deposit_date,
       payment_ids: selected_payment_ids,
       remarks: form.remarks,
-    });
+    }, deposit_slip);
     if (res.data && res.data.status === "success") {
       toast.success("Cash deposit recorded successfully!", {
         style: toastStyle(),
       });
       set_show_deposit_modal(false);
       set_form({ ...empty_form });
+      set_deposit_slip(null);
       set_selected_payment_ids([]);
       fetch_undeposited();
       fetch_deposit_history();
@@ -253,7 +263,7 @@ export default function CashDeposits() {
     deposit_date_display: moment(d.deposit_date).format("MMM D, YYYY"),
     total_amount_display: fmt(d.total_amount),
     bank_display: `${d.bank_name} — ${d.account_name}`,
-    customer_display: d.customer_name || "—",
+    deposited_by_display: d.deposited_by || "—",
     action_btn: null,
   }));
 
@@ -277,8 +287,8 @@ export default function CashDeposits() {
           <Col className="d-flex justify-content-end align-items-center gap-2">
             {active_tab === "undeposited" &&
               selected_payment_ids.length > 0 && (
-                <span className="page-subtitle me-2">
-                  Selected: {fmt(selected_total)}
+                <span style={{ fontSize: "1.2rem", fontFamily: "var(--primary-font-bold)" }} className="me-2">
+                  Total: {fmt(selected_total)}
                 </span>
               )}
             {active_tab === "undeposited" && (
@@ -289,10 +299,11 @@ export default function CashDeposits() {
                 onClick={() => {
                   set_form({ ...empty_form });
                   set_is_error({});
+                  set_deposit_slip(null);
                   set_show_deposit_modal(true);
                 }}
               >
-                Deposit Selected ({selected_payment_ids.length})
+                Add Deposit ({selected_payment_ids.length})
               </button>
             )}
           </Col>
@@ -316,22 +327,7 @@ export default function CashDeposits() {
           <>
             <div className="trip-filter-bar mb-3">
               <Row className="g-2 align-items-center">
-                <Col xs={12} md={5}>
-                  <AntSelect
-                    showSearch
-                    allowClear
-                    style={{ width: "100%" }}
-                    placeholder="Filter by customer"
-                    options={customer_options}
-                    value={filter_customer_id}
-                    onChange={(val) => set_filter_customer_id(val ?? null)}
-                    filterOption={(input, option) =>
-                      (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
-                    }
-                    getPopupContainer={(trigger) => trigger.parentElement}
-                  />
-                </Col>
-                <Col xs={12} md={5}>
+                <Col xs={12} md={7}>
                   <AntDatePicker.RangePicker
                     value={filter_date_range}
                     onChange={(dates) =>
@@ -398,27 +394,7 @@ export default function CashDeposits() {
           <>
             <div className="trip-filter-bar mb-3">
               <Row className="g-2 align-items-center">
-                <Col xs={12} md={4}>
-                  <AntSelect
-                    showSearch
-                    allowClear
-                    style={{ width: "100%" }}
-                    placeholder="Filter by customer"
-                    options={customer_options}
-                    value={filter_customer_id}
-                    onChange={(val) => {
-                      set_filter_customer_id(val ?? null);
-                      handle_history_filter_change({
-                        customer_id: val ?? null,
-                      });
-                    }}
-                    filterOption={(input, option) =>
-                      (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
-                    }
-                    getPopupContainer={(trigger) => trigger.parentElement}
-                  />
-                </Col>
-                <Col xs={12} md={3}>
+                <Col xs={12} md={5}>
                   <AntSelect
                     showSearch
                     allowClear
@@ -433,22 +409,6 @@ export default function CashDeposits() {
                     filterOption={(input, option) =>
                       (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
                     }
-                    getPopupContainer={(trigger) => trigger.parentElement}
-                  />
-                </Col>
-                <Col xs={12} md={4}>
-                  <AntDatePicker.RangePicker
-                    value={filter_date_range}
-                    onChange={(dates) => {
-                      set_filter_date_range(dates || [null, null]);
-                      handle_history_filter_change({
-                        date_range: dates || [null, null],
-                      });
-                    }}
-                    format="YYYY-MM-DD"
-                    style={{ width: "100%" }}
-                    placeholder={["Deposit from", "Deposit to"]}
-                    allowClear
                     getPopupContainer={(trigger) => trigger.parentElement}
                   />
                 </Col>
@@ -467,16 +427,16 @@ export default function CashDeposits() {
             <Table
               tableHeaders={[
                 "DEPOSIT DATE",
-                "CUSTOMER",
                 "BANK ACCOUNT",
-                "TOTAL AMOUNT",
+                "AMOUNT DEPOSITED",
+                "DEPOSITED BY",
                 "REMARKS",
               ]}
               headerSelector={[
                 "deposit_date_display",
-                "customer_display",
                 "bank_display",
                 "total_amount_display",
+                "deposited_by_display",
                 "remarks",
               ]}
               tableData={history_table_data}
@@ -552,6 +512,17 @@ export default function CashDeposits() {
             <small style={{ color: "red" }}>Deposit date is required</small>
           )}
 
+          <div className="field-label mt-3">DEPOSIT SLIP <span style={{ color: "#888", fontWeight: "normal" }}>(optional)</span></div>
+          <input
+            type="file"
+            accept="image/*,application/pdf"
+            className="form-control"
+            onChange={(e) => set_deposit_slip(e.target.files[0] || null)}
+          />
+          {deposit_slip && (
+            <small style={{ color: "#555" }}>Selected: {deposit_slip.name}</small>
+          )}
+
           <div className="field-label mt-3">REMARKS</div>
           <textarea
             name="remarks"
@@ -613,6 +584,94 @@ export default function CashDeposits() {
             disabled={is_clicked}
           >
             {is_clicked ? "Deleting..." : "Delete"}
+          </button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* View Deposit Modal */}
+      <Modal
+        show={show_view_modal}
+        onHide={() => set_show_view_modal(false)}
+        size="md"
+        centered
+      >
+        <Modal.Header closeButton>
+          <span className="page-title">Deposit Details</span>
+        </Modal.Header>
+        <Modal.Body className="px-4 py-3">
+          {view_deposit && (
+            <>
+              <div className="view-detail-row">
+                <span className="view-detail-label">DEPOSIT DATE</span>
+                <span className="view-detail-value">
+                  {moment(view_deposit.deposit_date).format("MMM D, YYYY")}
+                </span>
+              </div>
+              <div className="view-detail-row">
+                <span className="view-detail-label">BANK ACCOUNT</span>
+                <span className="view-detail-value">
+                  {view_deposit.bank_name} — {view_deposit.account_name}
+                </span>
+              </div>
+              <div className="view-detail-row">
+                <span className="view-detail-label">AMOUNT DEPOSITED</span>
+                <span className="view-detail-value">
+                  {fmt(view_deposit.total_amount)}
+                </span>
+              </div>
+              <div className="view-detail-row">
+                <span className="view-detail-label">DEPOSITED BY</span>
+                <span className="view-detail-value">
+                  {view_deposit.deposited_by || "—"}
+                </span>
+              </div>
+              <div className="view-detail-row">
+                <span className="view-detail-label">REMARKS</span>
+                <span className={view_deposit.remarks ? "view-detail-value" : "view-empty-value"}>
+                  {view_deposit.remarks || "—"}
+                </span>
+              </div>
+
+              <div className="field-label mt-4">DEPOSIT SLIP</div>
+              {view_attachments_loading ? (
+                <p className="page-subtitle">Loading...</p>
+              ) : view_attachments.length === 0 ? (
+                <p className="page-subtitle" style={{ color: "#888" }}>No attachment uploaded.</p>
+              ) : (
+                <div className="mt-2">
+                  {view_attachments.map((att, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "6px 0",
+                        borderBottom: "1px solid #e2e8f0",
+                      }}
+                    >
+                      <span style={{ flex: 1, fontSize: 13 }}>{att.file_name}</span>
+                      <button
+                        type="button"
+                        className="cancel-btn"
+                        onClick={() => downloadDepositAttachment(att.file_path, att.file_name)}
+                      >
+                        View
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => set_show_view_modal(false)}
+          >
+            Close
           </button>
         </Modal.Footer>
       </Modal>

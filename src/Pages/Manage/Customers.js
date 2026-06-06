@@ -39,7 +39,13 @@ export default function Customers() {
   const [show_edit_modal, set_show_edit_modal] = useState(false);
   const [show_view_modal, set_show_view_modal] = useState(false);
 
-  const empty_contact = { first_name: "", last_name: "", middle_name: "", number: "", role: "" };
+  const empty_contact = {
+    first_name: "",
+    last_name: "",
+    middle_name: "",
+    number: "",
+    role: "",
+  };
 
   const empty_form = {
     first_name: "",
@@ -125,11 +131,15 @@ export default function Customers() {
       ? await searchCustomers(search_text)
       : await getAllCustomers();
     if (response.data && response.data.data) {
+      const fmt = (val) =>
+        `₱ ${parseFloat(val || 0).toLocaleString("en-PH", { minimumFractionDigits: 2 })}`;
       const result = response.data.data.map((c) => ({
         ...c,
         full_name: [c.first_name, c.middle_name, c.last_name, c.suffix]
           .filter(Boolean)
           .join(" "),
+        credit_limit_display: fmt(c.credit_limit),
+        credit_balance_display: fmt(c.credit_balance),
       }));
       set_customer_data(result);
     } else {
@@ -178,7 +188,10 @@ export default function Customers() {
   }
 
   const handle_suggestion_search = async (keyword) => {
-    if (!keyword) { set_suggestions([]); return; }
+    if (!keyword) {
+      set_suggestions([]);
+      return;
+    }
     set_suggestion_loading(true);
     const response = await getCustomerSuggestions(keyword);
     const items = response.data?.data?.customers || [];
@@ -187,7 +200,7 @@ export default function Customers() {
         value: String(c.id),
         label: c.label,
         sublabel: c.tin || "",
-      }))
+      })),
     );
     set_suggestion_loading(false);
   };
@@ -432,12 +445,24 @@ export default function Customers() {
               CONTACT PERSON
               <Form.Control
                 type="text"
-                value={[contact.first_name, contact.last_name].filter(Boolean).join(" ")}
+                value={[contact.first_name, contact.last_name]
+                  .filter(Boolean)
+                  .join(" ")}
                 className="nc-modal-custom-input"
                 onChange={(e) => {
                   const parts = e.target.value.split(" ");
-                  handle_contact_change(form_setter, index, "first_name", parts[0] || "");
-                  handle_contact_change(form_setter, index, "last_name", parts.slice(1).join(" ") || "");
+                  handle_contact_change(
+                    form_setter,
+                    index,
+                    "first_name",
+                    parts[0] || "",
+                  );
+                  handle_contact_change(
+                    form_setter,
+                    index,
+                    "last_name",
+                    parts.slice(1).join(" ") || "",
+                  );
                 }}
               />
             </Col>
@@ -743,6 +768,8 @@ export default function Customers() {
               "CONTACT PERSON",
               "CONTACT NO.",
               "EMAIL",
+              "CREDIT LIMIT",
+              "CREDIT BALANCE",
             ]}
             headerSelector={[
               "trade_name",
@@ -750,6 +777,8 @@ export default function Customers() {
               "full_name",
               "contact_number",
               "email",
+              "credit_limit_display",
+              "credit_balance_display",
             ]}
             tableData={customer_data}
             showLoader={show_loader}

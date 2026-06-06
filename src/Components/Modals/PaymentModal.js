@@ -24,7 +24,7 @@ import { getAllBanks } from "../../Helpers/apiCalls/Finance/bankApi";
 const BANKS = [
   {
     name: "BDO",
-    logo: "https://www.google.com/s2/favicons?domain=bdo.com.ph&sz=64",
+    logo: "https://cdn.brandfetch.io/idcWXsRcl7/theme/dark/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1668076467068",
   },
   {
     name: "BPI",

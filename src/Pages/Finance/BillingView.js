@@ -164,7 +164,7 @@ export default function BillingView() {
                 className="save-btn"
                 onClick={() => set_show_payment_modal(true)}
               >
-                Record Payment
+                Add Payment
               </button>
             )}
           </div>

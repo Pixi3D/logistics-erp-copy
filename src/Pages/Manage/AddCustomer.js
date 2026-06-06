@@ -291,7 +291,7 @@ useEffect(() => {
             {/* ── Authorized Contract Signatory Section ── */}
             <div className="biodata-section-label mt-4">Authorized Contract Signatory</div>
             <p className="text-muted" style={{ fontSize: 12, marginTop: -4, marginBottom: 12 }}>
-              The individual legally authorized to sign corporate agreements (e.g., Owner, CEO, Managing Director).
+              The individual legally authorized to sign corporate agreements (e.g., Owner, CEO, Managing Director, etc.).
             </p>
 
             <Row className="nc-modal-custom-row">

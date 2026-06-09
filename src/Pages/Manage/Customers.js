@@ -157,7 +157,7 @@ export default function Customers() {
     if (validateCustomer(add_form, set_is_error)) {
       set_is_clicked(true);
       const response = await createCustomer(add_form);
-      if (response.data && response.data.response) {
+      if (response.data && response.data) {
         toast.success("Customer added successfully!", { style: toastStyle() });
         set_show_add_modal(false);
         set_add_form({ ...empty_form });
@@ -174,7 +174,7 @@ export default function Customers() {
     if (validateCustomer(edit_form, set_is_error)) {
       set_is_clicked(true);
       const response = await updateCustomer(edit_form);
-      if (response.data && response.data.response) {
+      if (response.data && response.data) {
         toast.success("Customer updated successfully!", {
           style: toastStyle(),
         });

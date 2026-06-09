@@ -5,8 +5,8 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllHelpers = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/helpers/index`, {
-      token: get_token(),
+    const response = await getAPICall(`${BASE_URL}/helpers/get`, {
+      
     });
     return { data: response.data };
   } catch (error) {
@@ -16,8 +16,8 @@ export const getAllHelpers = async () => {
 
 export const searchHelpers = async (name = null, status = null) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/helpers/search`, {
-      token: get_token(),
+    const response = await getAPICall(`${BASE_URL}/helpers/get`, {
+      
       name,
       status,
     });
@@ -29,8 +29,8 @@ export const searchHelpers = async (name = null, status = null) => {
 
 export const getHelperDetails = async (helper_id) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/helpers/details`, {
-      token: get_token(),
+    const response = await getAPICall(`${BASE_URL}/helpers/get`, {
+      
       helper_id,
     });
     return { data: response.data };
@@ -74,8 +74,8 @@ export const createHelper = async (form, attachments = []) => {
 
     const response = await axios.post(`${BASE_URL}/helpers/create`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
-        "user-key": localStorage.getItem("user_id") || null,
+        "API-KEY": "logistics-erp-api-key",
+        
       },
     });
     return { data: response.data };
@@ -120,8 +120,8 @@ export const updateHelper = async (form, attachments = []) => {
 
     const response = await axios.post(`${BASE_URL}/helpers/update`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
-        "user-key": localStorage.getItem("user_id") || null,
+        "API-KEY": "logistics-erp-api-key",
+        
       },
     });
     return { data: response.data };
@@ -133,7 +133,7 @@ export const updateHelper = async (form, attachments = []) => {
 export const deleteHelper = async (helper_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/helpers/delete`, {
-      token: get_token(),
+      
       helper_id,
     });
     return { data: response.data };
@@ -145,7 +145,7 @@ export const deleteHelper = async (helper_id) => {
 export const getHelperAttachments = async (helper_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/helpers/get_attachments`, {
-      token: get_token(),
+      
       helper_id,
     });
     return { data: response.data };
@@ -162,7 +162,7 @@ export const downloadHelperAttachment = (file_path, file_name) => {
 export const deleteHelperAttachment = async (attachment_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/helpers/delete_attachment`, {
-      token: get_token(),
+      
       attachment_id,
     });
     return { data: response.data };
@@ -174,7 +174,7 @@ export const deleteHelperAttachment = async (attachment_id) => {
 export const getHelperSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/helpers/get_suggestions`, {
-      token: get_token(),
+      
       keyword,
     });
     return { data: response.data };

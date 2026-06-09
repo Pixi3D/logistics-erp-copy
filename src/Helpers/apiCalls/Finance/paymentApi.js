@@ -5,8 +5,17 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllPayments = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/contract_billing_payments/index`, {
-      token: get_token(),
+    const response = await getAPICall(`${BASE_URL}/contract_billing_payments/get`);
+    return { data: response.data };
+  } catch (error) { return { error: error.response }; }
+};
+
+
+export const getPaymentDetails = async (payment_id) => {
+  try {
+    const response = await getAPICall(`${BASE_URL}/contract_billing_payments/details`, {
+      
+      payment_id,
     });
     return { data: response.data };
   } catch (error) {
@@ -16,26 +25,9 @@ export const getAllPayments = async () => {
 
 export const searchPayments = async (filters = {}) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/contract_billing_payments/search`, {
-      token: get_token(),
-      ...filters,
-    });
+    const response = await getAPICall(`${BASE_URL}/contract_billing_payments/get`, { ...filters });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
-};
-
-export const getPaymentDetails = async (payment_id) => {
-  try {
-    const response = await getAPICall(`${BASE_URL}/contract_billing_payments/details`, {
-      token: get_token(),
-      payment_id,
-    });
-    return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const createPayment = async (form) => {
@@ -65,7 +57,7 @@ export const createPayment = async (form) => {
 export const getPaymentAttachments = async (payment_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/contract_billing_payments/get_attachments`, {
-      token: get_token(),
+      
       payment_id,
     });
     return { data: response.data };
@@ -85,8 +77,8 @@ export const uploadPaymentAttachments = async (payment_id, files) => {
       form_data,
       {
         headers: {
-          "api-key": "logistics-erp-api-key",
-          "user-key": localStorage.getItem("user_id") || null,
+          "API-KEY": "logistics-erp-api-key",
+          
         },
       }
     );
@@ -100,7 +92,7 @@ export const deletePaymentAttachment = async (attachment_id) => {
   try {
     const response = await postAPICall(
       `${BASE_URL}/contract_billing_payments/delete_attachment`,
-      { token: get_token(), attachment_id }
+      { attachment_id }
     );
     return { data: response.data };
   } catch (error) {
@@ -116,7 +108,7 @@ export const downloadPaymentAttachment = (file_path, file_name) => {
 export const deletePayment = async (payment_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contract_billing_payments/delete`, {
-      token: get_token(),
+      
       payment_id,
     });
     return { data: response.data };

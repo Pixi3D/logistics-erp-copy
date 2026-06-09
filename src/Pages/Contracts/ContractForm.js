@@ -31,6 +31,7 @@ const empty_route = {
   origin: "",
   destination: "",
   distance_km: "",
+  transport_mode: "sea",
   remarks: "",
 };
 
@@ -73,12 +74,14 @@ export default function ContractForm() {
 
   const empty_form = {
     customer_id: "",
+    contract_type: "monthly",
     date_signed: dayjs().format("YYYY-MM-DD"),
     authorized_representative: "",
-    payment_terms_days: "", // FIX: changed to number input
+    payment_terms_days: "",
     monthly_rate: "",
     included_trips: "",
     excess_trip_charge: "",
+    rate_per_trip: "",
     fuel_price_per_liter: "",
     km_per_liter: "",
     start_date: "",
@@ -151,12 +154,14 @@ export default function ContractForm() {
       set_form({
         id: data.id,
         customer_id: data.customer_id,
+        contract_type: data.contract_type || "monthly",
         date_signed: data.date_signed || "",
         authorized_representative: data.authorized_representative || "",
         payment_terms_days: payment_days,
         monthly_rate: data.monthly_rate,
         included_trips: data.included_trips,
         excess_trip_charge: data.excess_trip_charge,
+        rate_per_trip: data.rate_per_trip || "",
         fuel_price_per_liter: data.fuel_price_per_liter,
         km_per_liter: data.km_per_liter || "",
         start_date: data.start_date,
@@ -170,6 +175,7 @@ export default function ContractForm() {
             origin: r.origin,
             destination: r.destination,
             distance_km: r.distance_km || "",
+            transport_mode: r.transport_mode || "sea",
             remarks: r.remarks || "",
           })),
         );
@@ -233,7 +239,7 @@ export default function ContractForm() {
       ? await updateContract(payload, valid_routes)
       : await createContract(payload, valid_routes);
 
-    if (response.data && response.data.response) {
+    if (response.data && response.data.contract_id) {
       toast.success(
         is_edit
           ? "Contract updated successfully!"
@@ -367,6 +373,38 @@ export default function ContractForm() {
         {/* ── Section 2: Contract Details ── */}
         <div className="biodata-section-label">Contract Details</div>
 
+          <Row className="nc-modal-custom-row">
+            <Col xs={4}>
+              <div className="field-label">
+                CONTRACT TYPE <span className="required-icon">*</span>
+              </div>
+              <Form.Select
+                name="contract_type"
+                value={form.contract_type}
+                className="nc-modal-custom-select"
+                disabled={is_edit}
+                onChange={(e) => {
+                  const { value } = e.target;
+                  set_form((prev) => ({
+                    ...prev,
+                    contract_type: value,
+                    ...(value === "per_trip"
+                      ? { monthly_rate: "", included_trips: "", excess_trip_charge: "" }
+                      : { rate_per_trip: "" }),
+                  }));
+                }}
+              >
+                <option value="monthly">Monthly</option>
+                <option value="per_trip">Per Trip</option>
+              </Form.Select>
+              {is_edit && (
+                <p style={{ color: "#aaa", fontSize: 12, marginTop: 4 }}>
+                  Contract type cannot be changed after creation.
+                </p>
+              )}
+            </Col>
+          </Row>
+
           {is_edit && contract_number && (
             <Row className="nc-modal-custom-row">
               <Col>
@@ -457,6 +495,7 @@ export default function ContractForm() {
           )}
 
           {/* ── Section 3: Rate & Billing ── */}
+          {form.contract_type === "monthly" && (
           <Row className="nc-modal-custom-row">
             <Col xs={4}>
               <div className="field-label">MONTHLY RATE (₱) <span className="required-icon">*</span></div>
@@ -495,6 +534,24 @@ export default function ContractForm() {
               <InputError isValid={is_error.excess_trip_charge} message="Excess trip charge is required" />
             </Col>
           </Row>
+          )}
+
+          {form.contract_type === "per_trip" && (
+          <Row className="nc-modal-custom-row">
+            <Col xs={4}>
+              <div className="field-label">RATE FOR WHOLE TRIP (₱) <span className="required-icon">*</span></div>
+              <Form.Control
+                type="number"
+                name="rate_per_trip"
+                value={form.rate_per_trip}
+                className="nc-modal-custom-input"
+                onChange={handle_change}
+                placeholder="e.g. 5000"
+              />
+              <InputError isValid={is_error.rate_per_trip} message="Rate per trip is required" />
+            </Col>
+          </Row>
+          )}
           <Row className="nc-modal-custom-row">
             <Col xs={4}>
               <div className="field-label">AGREED FUEL PRICE (₱/L) <span className="required-icon">*</span></div>
@@ -629,6 +686,18 @@ export default function ContractForm() {
                 </Col>
               </Row>
               <Row className="nc-modal-custom-row">
+                <Col xs={4}>
+                  MODE OF TRANSPORT <span className="required-icon">*</span>
+                  <Form.Select
+                    name="transport_mode"
+                    value={route.transport_mode || "sea"}
+                    className="nc-modal-custom-select"
+                    onChange={(e) => handle_route_change(index, e)}
+                  >
+                    <option value="land">Land</option>
+                    <option value="sea">Sea</option>
+                  </Form.Select>
+                </Col>
                 <Col>
                   REMARKS
                   <Form.Control

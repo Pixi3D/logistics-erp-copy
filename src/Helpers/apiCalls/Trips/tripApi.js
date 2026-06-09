@@ -5,43 +5,29 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllTrips = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/trips/index`, {
-      token: get_token(),
-    });
+    const response = await getAPICall(`${BASE_URL}/trips/get`);
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const searchTrips = async (filters = {}) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/trips/search`, {
-      token: get_token(),
-      ...filters,
-    });
+    const response = await getAPICall(`${BASE_URL}/trips/get`, {  ...filters });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const getTripDetails = async (trip_id) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/trips/details`, {
-      token: get_token(),
-      trip_id,
-    });
+    const response = await getAPICall(`${BASE_URL}/trips/get`, {  trip_id });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const getContractTripInfo = async (contract_id, trip_date) => {
   try {
     const response = await getAPICall(`${BASE_URL}/trips/get_contract_trip_info`, {
-      token: get_token(),
+      
       contract_id,
       trip_date,
     });
@@ -65,7 +51,7 @@ export const createTrip = async (form, attachments = []) => {
 
     const response = await axios.post(`${BASE_URL}/trips/create`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
+        "API-KEY": "logistics-erp-api-key",
         "user-key": localStorage.getItem("user_id"),
       },
     });
@@ -90,7 +76,7 @@ export const updateTrip = async (form, attachments = []) => {
 
     const response = await axios.post(`${BASE_URL}/trips/update`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
+        "API-KEY": "logistics-erp-api-key",
         "user-key": localStorage.getItem("user_id"),
       },
     });
@@ -103,7 +89,7 @@ export const updateTrip = async (form, attachments = []) => {
 export const deleteTrip = async (trip_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/trips/delete`, {
-      token: get_token(),
+      
       trip_id,
     });
     return { data: response.data };
@@ -115,7 +101,7 @@ export const deleteTrip = async (trip_id) => {
 export const computeBilling = async (contract_id, month) => {
   try {
     const response = await getAPICall(`${BASE_URL}/trips/compute_billing`, {
-      token: get_token(),
+      
       contract_id,
       month,
     });
@@ -128,7 +114,7 @@ export const computeBilling = async (contract_id, month) => {
 export const getTripSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/trips/get_suggestions`, {
-      token: get_token(),
+      
       keyword,
     });
     return { data: response.data };
@@ -140,7 +126,7 @@ export const getTripSuggestions = async (keyword) => {
 export const completeTrip = async (trip_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/trips/complete`, {
-      token: get_token(),
+      
       trip_id,
     });
     return { data: response.data };
@@ -152,7 +138,7 @@ export const completeTrip = async (trip_id) => {
 export const getAvailableAssets = async (expected_departure_datetime, estimated_hours, exclude_trip_id = null) => {
   try {
     const params = {
-      token: get_token(),
+      
       expected_departure_datetime,
       estimated_hours,
     };
@@ -167,7 +153,7 @@ export const getAvailableAssets = async (expected_departure_datetime, estimated_
 export const startTrip = async (trip_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/trips/start`, {
-      token: get_token(),
+      
       trip_id,
     });
     return { data: response.data };

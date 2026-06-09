@@ -126,7 +126,7 @@ export default function HelperForm() {
     const response = is_edit
       ? await updateHelper(form, attachments)
       : await createHelper(form, attachments);
-    if (response.data && response.data.response) {
+    if (response.data && response.data) {
       toast.success(
         is_edit ? "Helper updated successfully!" : "Helper added successfully!",
         { style: toastStyle() }

@@ -143,12 +143,12 @@ export default function AddCustomer() {
     if (validateCustomer(form, set_is_error)) {
       set_is_clicked(true);
       const response = await createCustomer(form, attachments);
-      if (response.data && response.data.response) {
-        toast.success("Customer added successfully!", { style: toastStyle() });
-        navigate("/customers");
+      if (response.data && response.data.customer_id) {
+          toast.success("Customer added successfully!", { style: toastStyle() });
+          navigate("/customers");
       } else {
-        toast.error("Failed to add customer.", { style: toastStyle() });
-        set_is_clicked(false);
+          toast.error("Failed to add customer.", { style: toastStyle() });
+          set_is_clicked(false);
       }
     }
   }

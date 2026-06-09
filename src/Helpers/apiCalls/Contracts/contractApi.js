@@ -4,50 +4,37 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllContracts = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/contracts/index`, {
-      token: get_token(),
-    });
+    const response = await getAPICall(`${BASE_URL}/contracts/get`);
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const searchContracts = async (filters = {}) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/contracts/search`, {
-      token: get_token(),
-      ...filters,
-    });
+    const response = await getAPICall(`${BASE_URL}/contracts/get`, { ...filters });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const getContractDetails = async (contract_id) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/contracts/details`, {
-      token: get_token(),
-      contract_id,
-    });
+    const response = await getAPICall(`${BASE_URL}/contracts/get`, { contract_id });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const createContract = async (form, routes = []) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contracts/create`, {
-      token: get_token(),
       customer_id: form.customer_id,
+      contract_type: form.contract_type,
       date_signed: form.date_signed,
       authorized_representative: form.authorized_representative,
       payment_terms: form.payment_terms,
       monthly_rate: form.monthly_rate,
       included_trips: form.included_trips,
       excess_trip_charge: form.excess_trip_charge,
+      rate_per_trip: form.rate_per_trip,
       fuel_price_per_liter: form.fuel_price_per_liter,
       km_per_liter: form.km_per_liter || null,
       date_start: form.start_date,
@@ -64,15 +51,16 @@ export const createContract = async (form, routes = []) => {
 export const updateContract = async (form, routes = []) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contracts/update`, {
-      token: get_token(),
       contract_id: form.id,
       customer_id: form.customer_id,
+      contract_type: form.contract_type,        
       date_signed: form.date_signed,
       authorized_representative: form.authorized_representative,
       payment_terms: form.payment_terms,
       monthly_rate: form.monthly_rate,
       included_trips: form.included_trips,
       excess_trip_charge: form.excess_trip_charge,
+      rate_per_trip: form.rate_per_trip,        
       fuel_price_per_liter: form.fuel_price_per_liter,
       km_per_liter: form.km_per_liter || null,
       date_start: form.start_date,
@@ -90,7 +78,6 @@ export const updateContract = async (form, routes = []) => {
 export const deleteContract = async (contract_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contracts/delete`, {
-      token: get_token(),
       contract_id,
     });
     return { data: response.data };
@@ -103,7 +90,6 @@ export const deleteContract = async (contract_id) => {
 export const getAllContractRoutes = async (contract_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/contract_routes/index`, {
-      token: get_token(),
       contract_id,
     });
     return { data: response.data };
@@ -115,7 +101,6 @@ export const getAllContractRoutes = async (contract_id) => {
 export const createContractRoute = async (form) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contract_routes/create`, {
-      token: get_token(),
       ...form,
     });
     return { data: response.data };
@@ -127,7 +112,6 @@ export const createContractRoute = async (form) => {
 export const updateContractRoute = async (form) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contract_routes/update`, {
-      token: get_token(),
       contract_route_id: form.id,
       ...form,
     });
@@ -140,7 +124,7 @@ export const updateContractRoute = async (form) => {
 export const deleteContractRoute = async (contract_route_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/contract_routes/delete`, {
-      token: get_token(),
+
       contract_route_id,
     });
     return { data: response.data };
@@ -152,7 +136,6 @@ export const deleteContractRoute = async (contract_route_id) => {
 export const getContractTripSummary = async (contract_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/contracts/trip_summary`, {
-      token: get_token(),
       contract_id,
     });
     return { data: response.data };
@@ -164,7 +147,6 @@ export const getContractTripSummary = async (contract_id) => {
 export const getAuthorizedSignatory = async (customer_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/contracts/get_authorized_signatory`, {
-      token: get_token(),
       customer_id,
     });
     return { data: response.data };
@@ -176,7 +158,6 @@ export const getAuthorizedSignatory = async (customer_id) => {
 export const getContractSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/contracts/get_suggestions`, {
-      token: get_token(),
       keyword,
     });
     return { data: response.data };

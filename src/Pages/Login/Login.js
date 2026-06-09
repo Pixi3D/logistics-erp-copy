@@ -25,6 +25,7 @@ export default function Login() {
     set_error_msg("");
 
     const response = await loginUser(username, password);
+    console.log('LOGIN RESPONSE', response);
     if (response.data && response.data.token) {   // ← check for token instead
       setUserSession(response.data.token, response.data);
       toast.success("Welcome back!", { style: toastStyle() });

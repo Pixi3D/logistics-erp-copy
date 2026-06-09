@@ -37,6 +37,10 @@ export default function ContractView() {
   const navigate = useNavigate();
   const location = useLocation();
   const passed_contract = location.state?.contract || null;
+  const from_billing    = location.state?.from_billing || false;
+  const billing_month   = location.state?.billing_month || null;
+  const billing_contract_number = location.state?.contract_number || null;
+  const saved_form      = location.state?.saved_form || null;
 
   const [inactive, set_inactive] = useState(false);
   const [contract, set_contract] = useState(null);
@@ -173,16 +177,21 @@ export default function ContractView() {
       <div className={`manager-container ${inactive ? "inactive" : "active"}`}>
         {/* Breadcrumb */}
         <div className="add-customer-breadcrumb">
-          <span
-            className="breadcrumb-link"
-            onClick={() => navigate("/contracts")}
-          >
-            Contracts
-          </span>
-          <span className="breadcrumb-sep">›</span>
-          <span className="breadcrumb-current">
-            {contract.contract_number || "View Contract"}
-          </span>
+          {from_billing ? (
+            <>
+              <span className="breadcrumb-link" onClick={() => navigate("/billings")}>Billings</span>
+              <span className="breadcrumb-sep">›</span>
+              <span className="breadcrumb-link" onClick={() => navigate(-1)}>Generate Billing</span>
+              <span className="breadcrumb-sep">›</span>
+              <span className="breadcrumb-current">{billing_contract_number} — {billing_month}</span>
+            </>
+          ) : (
+            <>
+              <span className="breadcrumb-link" onClick={() => navigate("/contracts")}>Contracts</span>
+              <span className="breadcrumb-sep">›</span>
+              <span className="breadcrumb-current">{contract.contract_number || "View Contract"}</span>
+            </>
+          )}
         </div>
 
         {/* Header */}
@@ -196,7 +205,11 @@ export default function ContractView() {
           <div className="add-customer-actions">
             <button
               className="cancel-btn"
-              onClick={() => navigate("/contracts")}
+              onClick={() =>
+                from_billing
+                  ? navigate("/billings/form", { state: { saved_form } })
+                  : navigate("/contracts")
+              }
             >
               Back
             </button>

@@ -98,10 +98,11 @@ export default function Billings() {
     if (response.data && response.data.data) {
       const result = response.data.data.map((b) => ({
         ...b,
-        billing_period_display: `${moment(b.billing_period_start).format("MMM D")} – ${moment(b.billing_period_end).format("MMM D, YYYY")}`,
-        monthly_rate_display: fmt(b.monthly_rate),
+        billing_date_display: b.billing_date ? moment(b.billing_date).format("MMM D, YYYY") : "—",
+        due_date_display: b.due_date ? moment(b.due_date).format("MMM D, YYYY") : "—",
         grand_total_display: fmt(b.grand_total),
-        balance_display: fmt(b.balance),
+        balance_display: fmt((parseFloat(b.grand_total) || 0) - (parseFloat(b.amount_paid) || 0)),
+        amount_paid_display: fmt(b.amount_paid),
         status_badge: StatusBadge(b.status),
         action_btn: ActionBtn(b),
       }));
@@ -260,16 +261,15 @@ export default function Billings() {
         <div className="tab-content">
           <Table
             onRowClick={(row) => {
-              const { status_badge, action_btn, ...clean } = row;
-              navigate("/billings/view", { state: { billing: clean } });
+              navigate("/billings/view", { state: { billing_number: row.billing_number } });
             }}
             tableHeaders={[
               "BILLING NO.",
               "CUSTOMER",
-              "CONTRACT NO.",
-              "BILLING PERIOD",
-              "MONTHLY RATE",
+              "BILLING DATE",
+              "DUE DATE",
               "GRAND TOTAL",
+              "PAID AMOUNT",
               "BALANCE",
               "STATUS",
               "",
@@ -277,10 +277,10 @@ export default function Billings() {
             headerSelector={[
               "billing_number",
               "customer_name",
-              "contract_number",
-              "billing_period_display",
-              "monthly_rate_display",
+              "billing_date_display",
+              "due_date_display",
               "grand_total_display",
+              "amount_paid_display",
               "balance_display",
               "status_badge",
               "action_btn",

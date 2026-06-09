@@ -4,8 +4,8 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllUsers = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/users/index`, {
-      token: get_token(),
+    const response = await getAPICall(`${BASE_URL}/users/get`, {
+      
     });
     return { data: response.data };
   } catch (error) {
@@ -16,7 +16,7 @@ export const getAllUsers = async () => {
 export const createUser = async (form) => {
   try {
     const response = await postAPICall(`${BASE_URL}/users/create`, {
-      token: get_token(),
+      
       first_name: form.first_name,
       last_name: form.last_name,
       email: form.email,
@@ -33,7 +33,7 @@ export const createUser = async (form) => {
 export const updateUser = async (form) => {
   try {
     const response = await postAPICall(`${BASE_URL}/users/update`, {
-      token: get_token(),
+      
       user_id: form.id,
       first_name: form.first_name,
       last_name: form.last_name,
@@ -51,7 +51,7 @@ export const updateUser = async (form) => {
 export const deleteUser = async (user_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/users/delete`, {
-      token: get_token(),
+      
       user_id,
     });
     return { data: response.data };
@@ -63,7 +63,7 @@ export const deleteUser = async (user_id) => {
 export const getUserSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/users/get_suggestions`, {
-      token: get_token(),
+      
       keyword,
     });
     return { data: response.data };
@@ -76,7 +76,7 @@ export const getUserSuggestions = async (keyword) => {
 export const getDriversSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/users/get_drivers_suggestions`, {
-      token: get_token(),
+      
       keyword,
     });
     return { data: response.data };

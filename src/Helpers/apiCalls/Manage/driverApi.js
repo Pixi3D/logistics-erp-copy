@@ -5,43 +5,23 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllDrivers = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/drivers/index`, {
-      token: get_token(),
-    });
+    const response = await getAPICall(`${BASE_URL}/drivers/get`);
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
-export const searchDrivers = async (
-  name = null,
-  license_number = null,
-  status = null,
-) => {
+export const searchDrivers = async (name = null, license_number = null, status = null) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/drivers/search`, {
-      token: get_token(),
-      name,
-      license_number,
-      status,
-    });
+    const response = await getAPICall(`${BASE_URL}/drivers/get`, { name, license_number, status });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const getDriverDetails = async (driver_id) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/drivers/details`, {
-      token: get_token(),
-      driver_id,
-    });
+    const response = await getAPICall(`${BASE_URL}/drivers/get`, { driver_id });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const createDriver = async (form, attachments = []) => {
@@ -85,8 +65,8 @@ export const createDriver = async (form, attachments = []) => {
 
     const response = await axios.post(`${BASE_URL}/drivers/create`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
-        "user-key": localStorage.getItem("user_id") || null,
+        "API-KEY": "logistics-erp-api-key",
+        
       },
     });
     return { data: response.data };
@@ -141,8 +121,8 @@ export const updateDriver = async (form, attachments = []) => {
 
     const response = await axios.post(`${BASE_URL}/drivers/update`, form_data, {
   headers: {
-    "api-key": "logistics-erp-api-key",
-    "user-key": localStorage.getItem("user_id") || null,
+    "API-KEY": "logistics-erp-api-key",
+    
   },
 });
     return { data: response.data };
@@ -154,7 +134,7 @@ export const updateDriver = async (form, attachments = []) => {
 export const deleteDriver = async (driver_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/drivers/delete`, {
-      token: get_token(),
+      
       driver_id,
     });
     return { data: response.data };
@@ -166,7 +146,7 @@ export const deleteDriver = async (driver_id) => {
 export const getDriverAttachments = async (driver_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/drivers/get_attachments`, {
-      token: get_token(),
+      
       driver_id,
     });
     return { data: response.data };
@@ -185,7 +165,7 @@ export const deleteDriverAttachment = async (attachment_id) => {
     const response = await postAPICall(
       `${BASE_URL}/drivers/delete_attachment`,
       {
-        token: get_token(),
+        
         attachment_id,
       },
     );
@@ -198,7 +178,7 @@ export const deleteDriverAttachment = async (attachment_id) => {
 export const getDriverSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/drivers/get_suggestions`, {
-      token: get_token(),
+      
       keyword,
     });
     return { data: response.data };

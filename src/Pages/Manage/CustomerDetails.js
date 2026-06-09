@@ -344,7 +344,7 @@ export default function CustomerDetails() {
 
       const response = await updateCustomer(payload, attachments);
 
-      if (response.data && response.data.response) {
+      if (response.data && response.data) {
         toast.success("Customer updated successfully!", {
           style: toastStyle(),
         });

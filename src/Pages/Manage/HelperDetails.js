@@ -138,7 +138,7 @@ export default function HelperDetails() {
     const attachments_to_upload = new_attachment ? [new_attachment] : [];
     const response = await updateHelper(form, attachments_to_upload);
 
-    if (response.data && response.data.response) {
+    if (response.data && response.data) {
       toast.success("Helper updated successfully!", { style: toastStyle() });
       set_original_form({ ...form });
       set_new_attachment(null);

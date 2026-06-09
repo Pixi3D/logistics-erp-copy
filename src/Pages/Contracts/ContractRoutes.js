@@ -37,6 +37,7 @@ export default function ContractRoutes() {
     origin: "",
     destination: "",
     distance_km: "",
+    transport_mode: "land",
     remarks: "",
   };
   const [add_form, set_add_form] = useState({ ...empty_form });
@@ -197,6 +198,25 @@ export default function ContractRoutes() {
             onChange={handle_change}
             disabled={disabled}
             placeholder="One-way km"
+          />
+        </Col>
+        <Col xs={6}>
+          MODE OF TRANSPORT <span className="required-icon">*</span>
+          <Form.Select
+            name="transport_mode"
+            value={form.transport_mode || "land"}
+            className={
+              disabled ? "nc-modal-custom-input-edit" : "nc-modal-custom-select"
+            }
+            onChange={handle_change}
+            disabled={disabled}
+          >
+            <option value="land">Land</option>
+            <option value="sea">Sea</option>
+          </Form.Select>
+          <InputError
+            isValid={is_error.transport_mode}
+            message="Mode of transport is required"
           />
         </Col>
       </Row>
@@ -361,6 +381,20 @@ export default function ContractRoutes() {
                 }
               >
                 {edit_form.distance_km ? `${edit_form.distance_km} km` : "—"}
+              </span>
+            </div>
+            <div className="view-detail-row">
+              <span className="view-detail-label">MODE OF TRANSPORT</span>
+              <span
+                className={
+                  edit_form.transport_mode
+                    ? "view-detail-value"
+                    : "view-empty-value"
+                }
+              >
+                {edit_form.transport_mode
+                  ? edit_form.transport_mode.charAt(0).toUpperCase() + edit_form.transport_mode.slice(1)
+                  : "—"}
               </span>
             </div>
             <div className="view-detail-row">

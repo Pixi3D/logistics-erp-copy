@@ -5,48 +5,30 @@ const get_token = () => localStorage.getItem("token") || null;
 
 export const getAllTrucks = async () => {
   try {
-    const response = await getAPICall(`${BASE_URL}/trucks/index`, {
-      token: get_token(),
-    });
+    const response = await getAPICall(`${BASE_URL}/trucks/get`);
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
-export const searchTrucks = async (
-  unit_code = null,
-  plate_number = null,
-  status = null,
-) => {
+export const searchTrucks = async (unit_code = null, plate_number = null, status = null) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/trucks/search`, {
-      token: get_token(),
-      unit_code,
-      plate_number,
-      status,
+    const response = await getAPICall(`${BASE_URL}/trucks/get`, { 
+         unit_code, plate_number, status 
     });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const getTruckDetails = async (truck_id) => {
   try {
-    const response = await getAPICall(`${BASE_URL}/trucks/details`, {
-      token: get_token(),
-      truck_id,
-    });
+    const response = await getAPICall(`${BASE_URL}/trucks/get`, {  truck_id });
     return { data: response.data };
-  } catch (error) {
-    return { error: error.response };
-  }
+  } catch (error) { return { error: error.response }; }
 };
 
 export const downloadTruckAttachment = (file_path, file_name) => {
   const params = new URLSearchParams({
-    token: get_token(),
+    
     file_path,
     file_name,
   });
@@ -56,7 +38,7 @@ export const downloadTruckAttachment = (file_path, file_name) => {
 export const getTruckAttachments = async (truck_id) => {
   try {
     const response = await getAPICall(`${BASE_URL}/trucks/get_attachments`, {
-      token: get_token(),
+      
       truck_id,
     });
     return { data: response.data };
@@ -99,8 +81,8 @@ export const createTruck = async (
     });
     const response = await axios.post(`${BASE_URL}/trucks/create`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
-        "user-key": localStorage.getItem("user_id") || null,
+        "API-KEY": "logistics-erp-api-key",
+        
       },
     });
     return { data: response.data };
@@ -140,8 +122,8 @@ export const updateTruck = async (
     });
     const response = await axios.post(`${BASE_URL}/trucks/update`, form_data, {
       headers: {
-        "api-key": "logistics-erp-api-key",
-        "user-key": localStorage.getItem("user_id") || null,
+        "API-KEY": "logistics-erp-api-key",
+        
       },
     });
     return { data: response.data };
@@ -153,7 +135,7 @@ export const updateTruck = async (
 export const deleteTruckAttachment = async (attachment_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/trucks/delete_attachment`, {
-      token: get_token(),
+      
       attachment_id,
     });
     return { data: response.data };
@@ -165,7 +147,7 @@ export const deleteTruckAttachment = async (attachment_id) => {
 export const deleteTruck = async (truck_id) => {
   try {
     const response = await postAPICall(`${BASE_URL}/trucks/delete`, {
-      token: get_token(),
+      
       truck_id,
     });
     return { data: response.data };
@@ -177,7 +159,7 @@ export const deleteTruck = async (truck_id) => {
 export const getTruckSuggestions = async (keyword) => {
   try {
     const response = await getAPICall(`${BASE_URL}/trucks/get_suggestions`, {
-      token: get_token(),
+      
       keyword,
     });
     return { data: response.data };
@@ -189,7 +171,7 @@ export const getTruckSuggestions = async (keyword) => {
 export const updateTruckStatus = async (truck_id, status) => {
   try {
     const response = await postAPICall(`${BASE_URL}/trucks/update_status`, {
-      token: get_token(),
+      
       truck_id,
       status,
     });
